@@ -243,6 +243,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
             store.reparse().map_err(|e| e.to_string())?;
             let book = export::build(&store, now()).map_err(|e| e.to_string())?;
             book.validate().map_err(|e| e.to_string())?;
+            if book.items.is_empty() {
+                return Err("no items crawled yet, so there is nothing to export".into());
+            }
             if let Some(dir) = out.parent() {
                 std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
             }
