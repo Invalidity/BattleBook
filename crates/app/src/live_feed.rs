@@ -201,7 +201,9 @@ impl ParsedFeed {
             .as_deref()
             .and_then(|map| self.book.ultras.iter().find(|u| u.join == map));
         self.show = card.is_some();
-        self.parser = Parser::new(card.map(FightConfig::for_card).unwrap_or_default());
+        self.parser = self
+            .parser
+            .for_next_map(card.map(FightConfig::for_card).unwrap_or_default());
         *board = match card {
             Some(card) => crate::fight_overlay::card_board(card),
             None => FightBoard::untitled(self.map.clone().unwrap_or_default()),

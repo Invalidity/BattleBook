@@ -224,3 +224,49 @@ fn the_party_gets_hp_from_the_parser_and_harmful_auras_from_monsters() {
     let truth = row.auras.iter().find(|a| a.name == "Truth").unwrap();
     assert_eq!(truth.kind, battlebook_core::board::AuraKind::Harmful);
 }
+
+#[test]
+fn a_players_max_hp_from_town_still_counts_in_the_ultras_room() {
+    let book = UltraBook::bundled().unwrap();
+    let uotls = |max: u64| {
+        format!(
+            r#"{{"t":"xt","b":{{"r":-1,"o":{{"cmd":"uotls","unm":"player1","o":{{"intHPMax":{max},"intHP":{max}}}}}}}}}"#
+        )
+    };
+    let hp = |hp: u64| ct(&format!(r#""p":{{"player1":{{"intHP":{hp}}}}}"#));
+    // The server sends your max HP in town and not again when you join the
+    // Ultra, so the first HP seen there is already missing a hit.
+    let lines = read_probe_log(&format!(
+        "Messages (x)\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n{:>9.3}s  in   {}\n",
+        1.0,
+        join("battleon"),
+        2.0,
+        uotls(4000),
+        10.0,
+        join("ultradarkon"),
+        15.0,
+        boss_hp(22_222_222),
+        16.0,
+        hp(3000),
+        17.0,
+        hp(1000),
+        20.0,
+        uotls(2000),
+    ));
+    let mut board = FightBoard::untitled("");
+    let mut feed = ParsedFeed::log(lines, book, None);
+    // The feed starts 2 s before the first event, the boss HP at 15.0.
+    let mut hp_text = |at: f64| {
+        feed.advance(at - 13.0, &mut board);
+        let view = board.view();
+        view.party
+            .iter()
+            .find(|r| r.name == "player1")
+            .map(|r| r.hp_text.clone())
+    };
+    // Someone only seen in town gets no row until they show up here.
+    assert_eq!(hp_text(15.0), None);
+    assert_eq!(hp_text(17.0).as_deref(), Some("25%"));
+    // A new max, as after a class change, replaces the one from town.
+    assert_eq!(hp_text(20.0).as_deref(), Some("50%"));
+}
