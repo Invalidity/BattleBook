@@ -392,6 +392,9 @@ fn own_text(el: ElementRef<'_>) -> String {
 /// A label with its text and links.
 type Field = (String, String, Vec<Link>);
 
+/// Headings that some pages write without the colon.
+const BARE_LABELS: [&str; 4] = ["Items Required", "Rewards", "Items", "Items Dropped"];
+
 /// `<strong>Label:</strong> value <br/> <strong>Next:</strong> ...` split
 /// into its labels.
 fn fields<'a>(nodes: impl Iterator<Item = NodeRef<'a, Node>>) -> Vec<Field> {
@@ -401,7 +404,8 @@ fn fields<'a>(nodes: impl Iterator<Item = NodeRef<'a, Node>>) -> Vec<Field> {
             && el.value().name() == "strong"
         {
             let label = squash(&el.text().collect::<String>());
-            if let Some(label) = label.strip_suffix(':') {
+            let bare = BARE_LABELS.contains(&label.as_str());
+            if let Some(label) = label.strip_suffix(':').or(bare.then_some(&label)) {
                 out.push((label.trim().to_string(), String::new(), Vec::new()));
                 continue;
             }
@@ -491,7 +495,7 @@ fn entry(li: ElementRef<'_>) -> Option<Entry> {
         }
     });
     let (name, qty) = name_and_count(head);
-    if name.is_empty() {
+    if name.is_empty() || name == "N/A" {
         return None;
     }
     let mut dropped_by = inline;
@@ -657,8 +661,11 @@ fn parse_item(content: &str) -> ItemInfo {
     let frag = Html::parse_fragment(content);
     let mut info = item_info(frag.root_element());
     // An item with older versions of itself has a tab for each, the current
-    // one first.
+    // one first. Tabs under a page's own details only hold pictures.
+    let found_a_way =
+        !(info.recipes.is_empty() && info.reward_from.is_empty() && info.dropped_by.is_empty());
     if info.price.is_none()
+        && !found_a_way
         && let Some(tab) = frag.select(&sel(".yui-content > div")).next()
     {
         info = item_info(tab);
@@ -1042,6 +1049,22 @@ mod tests {
     }
 
     #[test]
+    fn tabs_of_pictures_leave_the_merge_above_them_alone() {
+        let html = "<p><strong>Price:</strong></p>\n<ul>\n\
+            <li>Dropped by <a href=\"/bone-terror\">Bone Terror</a></li>\n\
+            <li>Merge the following:\n<ul>\n\
+            <li><a href=\"/dual-axes\">Dual Axes</a> x1</li>\n<li>100 Gold</li>\n</ul>\n</li>\n</ul>\n\
+            <p><strong>Sellback:</strong> 25 Gold</p>\n\
+            <div class=\"yui-navset\">\n<ul class=\"yui-nav\">\n<li><a><em>Normal</em></a></li>\n\
+            <li><a><em>Animated</em></a></li>\n</ul>\n<div class=\"yui-content\">\n\
+            <div></div>\n<div></div>\n</div>\n</div>";
+        let info = parse_item(html);
+        assert_eq!(names(&info.recipes[0]), ["Dual Axes"]);
+        assert_eq!(info.loose[0].1.name, "Gold");
+        assert_eq!(names(&info.dropped_by), ["Bone Terror"]);
+    }
+
+    #[test]
     fn a_price_can_be_a_line_in_a_list() {
         let html = "<p><strong>Price:</strong></p>\n<ul>\n<li>100,000 Gold</li>\n\
             <li>Reward from <a href=\"/someone\">Someone</a> as a gift</li>\n</ul>";
@@ -1095,6 +1118,28 @@ mod tests {
                 ("Holly", Some(3), vec![]),
             ]
         );
+    }
+
+    #[test]
+    fn quest_headings_can_leave_out_the_colon() {
+        let html = "<p><strong>Items Required</strong></p>\n<ul>\n<li>Frost Heart x10</li>\n</ul>\n\
+            <p><strong>Rewards</strong></p>\n<ul>\n<li>2,000 Gold</li>\n<li>1,000 Exp</li>\n</ul>\n\
+            <p><strong>Items:</strong></p>\n<ul>\n\
+            <li><a href=\"/legion-token\">Legion Token</a> x20</li>\n</ul>";
+        let quest = &parse_quests(html, "Winter")[0];
+        let needs: Vec<_> = quest.loose.iter().map(|l| (&*l.name, l.qty)).collect();
+        assert_eq!(needs, [("Frost Heart", Some(10))]);
+        assert_eq!(names(&quest.rewards), ["Legion Token"]);
+    }
+
+    #[test]
+    fn a_quest_can_need_nothing() {
+        let html = "<p><strong>Items Required:</strong></p>\n<ul>\n<li>N/A</li>\n</ul>\n\
+            <p><strong>Items:</strong></p>\n<ul>\n\
+            <li><a href=\"/the-contract\">The Contract</a></li>\n</ul>";
+        let quest = &parse_quests(html, "Contract")[0];
+        assert!(quest.required.is_empty() && quest.loose.is_empty());
+        assert_eq!(names(&quest.rewards), ["The Contract"]);
     }
 
     #[test]
