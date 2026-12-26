@@ -21,8 +21,8 @@ is public with the repository. If you'd rather not trust a prebuilt binary,
 3. The exe isn't code-signed, so the first run shows a SmartScreen warning
    ("Windows protected your PC"). Choose **More info**, then **Run anyway**.
 
-The window opens on top of other windows, the game included. Drag it by its
-top strip and close it with **Close**.
+It opens as an ordinary window. Drag it by its top strip and close it with
+**Close**.
 
 ## Linux
 

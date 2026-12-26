@@ -19,7 +19,7 @@ next. The app never changes the game client or reads its memory.
 
 ## What it does now
 
-BattleBook is in early development (version 0.1) and has no release yet.
+BattleBook is in early development (version 0.1).
 
 - **Ultras:** 29 Ultra bosses, the weeklies from Speaker to Grim Challenge
   and the Ultra dailies the Solaris guides cover. Pick a boss from the list
@@ -44,14 +44,14 @@ What comes after that is on the [roadmap](docs/wiki/Roadmap.md).
 
 ## Download
 
-There is no release yet. From v0.1.0, builds for Windows and Linux will be
-on the [Releases page](https://github.com/Invalidity/BattleBook/releases)
-with a `SHA256SUMS.txt` to check them against. The Windows build isn't
+Builds for Windows and Linux are on the
+[Releases page](https://github.com/Invalidity/BattleBook/releases), with a
+`SHA256SUMS.txt` to check them against. The Windows build isn't
 code-signed, so SmartScreen warns about it the first time.
 [Installing](docs/wiki/Installing.md) covers both systems and the checksum
 check.
 
-Until then, build it yourself:
+To build it yourself:
 
 ```sh
 git clone https://github.com/Invalidity/BattleBook.git
