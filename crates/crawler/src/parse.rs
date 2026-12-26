@@ -829,7 +829,10 @@ fn parse_quests(content: &str, title: &str) -> Vec<Quest> {
 /// Whether a quest's list is of what it gives. Rewards that are items often
 /// come under a plain "Items:" after the gold and experience.
 fn gives(label: &str) -> bool {
-    label.contains("Reward") || label.contains("receive") || matches!(label, "Items" | "Item")
+    ["Reward", "receive", "choose"]
+        .iter()
+        .any(|w| label.contains(w))
+        || matches!(label, "Items" | "Item")
 }
 
 fn parse_quest(pane: ElementRef<'_>) -> Quest {
@@ -855,10 +858,12 @@ fn parse_quest(pane: ElementRef<'_>) -> Quest {
                     .filter_map(|li| links_in(li, true).into_iter().next())
                     .collect();
                 // "One of the following" is luck when it lists several items,
-                // and only a varying count when it lists one.
+                // and only a varying count when it lists one. One you choose
+                // is never luck, though "may also" often leads to it.
                 let one_of_many = label.contains("one of the following")
                     && given.iter().any(|l| l.slug != given[0].slug);
-                if label.contains("random") || label.contains("may also") || one_of_many {
+                let luck = label.contains("random") || label.contains("may also") || one_of_many;
+                if luck && !label.contains("choose") {
                     quest.random.extend(given);
                 } else {
                     quest.rewards.extend(given);
@@ -1130,6 +1135,29 @@ mod tests {
         let needs: Vec<_> = quest.loose.iter().map(|l| (&*l.name, l.qty)).collect();
         assert_eq!(needs, [("Frost Heart", Some(10))]);
         assert_eq!(names(&quest.rewards), ["Legion Token"]);
+    }
+
+    #[test]
+    fn a_reward_you_choose_is_given_every_time() {
+        for heading in [
+            "You may also choose one of:",
+            "You may also choose one of the following:",
+        ] {
+            let html = format!(
+                "<p><strong>Items Required:</strong></p>\n<ul>\n<li>Blood Rune x7</li>\n</ul>\n\
+                 <p><strong>{heading}</strong></p>\n<ul>\n\
+                 <li><a href=\"/tainted-gem\">Tainted Gem</a> x40</li>\n\
+                 <li><a href=\"/blood-gem\">Blood Gem</a> x10</li>\n</ul>"
+            );
+            let quest = &parse_quests(&html, "Tenacity")[0];
+            let given: Vec<_> = quest.rewards.iter().map(|l| (&*l.name, l.qty)).collect();
+            assert_eq!(
+                given,
+                [("Tainted Gem", Some(40)), ("Blood Gem", Some(10))],
+                "{heading}"
+            );
+            assert!(quest.random.is_empty(), "{heading}");
+        }
     }
 
     #[test]
