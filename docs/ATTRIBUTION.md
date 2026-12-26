@@ -103,5 +103,5 @@ font's licence text is beside it in `crates/app/assets/fonts` and in the
   [serde_yaml_ng](https://crates.io/crates/serde_yaml_ng) (MIT).
 - [libloading](https://crates.io/crates/libloading) (ISC) and
   [serde_json](https://crates.io/crates/serde_json) (MIT or Apache 2.0), used
-  by the probe. The probe loads [Npcap](https://npcap.com/) or libpcap at run
+  by Live Mode. It loads [Npcap](https://npcap.com/) or libpcap at run
   time; neither is bundled.

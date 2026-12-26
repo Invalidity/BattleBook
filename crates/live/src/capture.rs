@@ -312,7 +312,9 @@ unsafe fn text(ptr: *const c_char) -> String {
 }
 
 fn missing(e: libloading::Error) -> String {
-    format!("The capture driver is missing a function the probe needs: {e}")
+    format!(
+        "The capture driver is missing a function Live Mode needs. Update Npcap or libpcap, then restart BattleBook. {e}"
+    )
 }
 
 #[cfg(windows)]
@@ -334,7 +336,7 @@ fn open_library() -> Result<Library, String> {
     }
     .map(Library::from)
     .map_err(|_| {
-        "Npcap isn't installed. The probe needs it to read network traffic. It's free for personal use from npcap.com; RealmShark uses it too.".into()
+        "Live Mode and the overlay need Npcap, which isn't installed. It's free for personal use from npcap.com. Install it, then restart BattleBook.".into()
     })
 }
 
@@ -349,6 +351,6 @@ fn open_library() -> Result<Library, String> {
         }
     }
     Err(format!(
-        "libpcap isn't installed (install your distribution's libpcap package). {last}"
+        "Live Mode and the overlay need libpcap, which isn't installed. Install your distribution's libpcap package, then restart BattleBook. {last}"
     ))
 }

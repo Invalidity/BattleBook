@@ -1,18 +1,18 @@
 BattleBook test build
 
 The main app with the live feature on. The sidebar has Ultras, Resets,
-Record session and Settings; Record session holds the recording
-controls and the overlay switches. It opens no console window; to read its log
+Live Mode and Settings; Live Mode holds the recording controls and
+the overlay switches. It opens no console window; to read its log
 messages, start it from a terminal (.\battlebook.exe in PowerShell).
 
-Record session reads your own network traffic to follow the fight
+Live Mode reads your own network traffic to follow the fight
 in the overlay widgets. It never sends, changes or blocks any
 traffic, and it doesn't touch the game. Using outside tools with
 AQW is at your own risk. It needs Npcap (free for personal use from
 npcap.com, the same driver RealmShark uses).
 
 1. Log in to AQW in the normal Artix Game Launcher first.
-2. Open battlebook.exe and pick Record session. Type your character
+2. Open battlebook.exe and pick Live Mode. Type your character
    and party names if you want them swapped for player1, player2 in
    the saved log.
 3. Press Start, then join an Ultra. The widgets pick the Ultra's card

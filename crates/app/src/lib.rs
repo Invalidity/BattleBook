@@ -4,7 +4,7 @@
 //! from the timings in `data/ultra_timings.yaml` with the guide lines from
 //! `data/ultras.yaml` behind a toggle; the Resets page, with countdowns to
 //! the weekly and daily resets and a checklist of the Ultras;
-//! with the `live` feature (off by default), the Record session panel,
+//! with the `live` feature (off by default), the Live Mode panel,
 //! which reads your own game traffic and drives the overlay widgets; and
 //! Settings, where the window's theme is picked (Tome by default).
 
@@ -54,7 +54,7 @@ impl Section {
             Self::Ultras => "Ultras",
             Self::Resets => "Resets",
             #[cfg(feature = "live")]
-            Self::Record => "Record session",
+            Self::Record => "Live Mode",
             Self::Settings => "Settings",
         }
     }

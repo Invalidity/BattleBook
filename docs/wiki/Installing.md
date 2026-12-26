@@ -21,8 +21,13 @@ is public with the repository. If you'd rather not trust a prebuilt binary,
 3. The exe isn't code-signed, so the first run shows a SmartScreen warning
    ("Windows protected your PC"). Choose **More info**, then **Run anyway**.
 
-The window opens on top of other windows, the game included. Drag it by its
-top strip and close it with **Close**.
+It opens as an ordinary window. Drag it by its top strip and close it with
+**Close**.
+
+Live Mode and the overlay also need [Npcap](https://npcap.com/), which is
+free for personal use. Without it the rest of the app works, and the Live
+Mode page says what's missing. Restart BattleBook after installing it. Read
+[Fair play](Fair-play.md) before you use them.
 
 ## Linux
 
@@ -33,6 +38,11 @@ tar -xzf BattleBook-<version>-linux-x86_64.tar.gz
 
 It needs a working Vulkan driver (Mesa's is fine) and X11 or Wayland. The
 build targets Ubuntu 22.04's libraries, so newer distributions work too.
+
+Live Mode and the overlay also need libpcap, and your user needs
+permission to capture network traffic. The overlay is made for Windows: on
+Linux it can't follow the game window, so its widgets stay on the primary
+display.
 
 ## Checking a download
 

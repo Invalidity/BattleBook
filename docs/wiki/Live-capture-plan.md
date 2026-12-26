@@ -16,11 +16,11 @@ live module work the same way: Npcap underneath, BattleBook's own reader on
 top. Players install Npcap, not Wireshark. We found no public write-up of how
 RealmHound reads the game.
 
-## Record session (was the probe)
+## Live Mode (was the probe)
 
 The probe was a separate test program until 2026-12-17. It is now the
-Record session panel in the main app, built only with the app's `live`
-feature (off by default); the reading and cleaning code is the `live`
+Live Mode panel in the main app, built with the app's `live` feature,
+which release builds have; the reading and cleaning code is the `live`
 crate, which has no UI. It:
 
 - reads every network adapter with an address, without promiscuous mode, so
@@ -44,7 +44,8 @@ crate, which has no UI. It:
 - saves a second file listing the commands the fight parser doesn't read
   yet, with how often each came and up to three cleaned examples.
 
-It loads Npcap when it starts and says so if Npcap isn't installed. It only
+The app loads Npcap when it opens, and the panel says so if Npcap isn't
+installed. Nothing is read until Start. It only
 loads Npcap's receiving functions: the pcap functions that send or inject
 packets are never looked up, and a test fails the build if they appear in the
 crate's source. It loads `wpcap.dll` from Npcap's own folder only, so a file
@@ -69,8 +70,8 @@ To use it:
 Checking a capture saved from Wireshark (`--file capture.pcap`) went with
 the probe program; the pcap reader is still in the `live` crate.
 
-Build it with `cargo run -p battlebook --features live`, or get the Windows
-exe from the artifacts of any passing CI run (`scripts/get-build.ps1`
+It's in the release builds. For a newer one, build it with
+`cargo run -p battlebook --features live`, or get the Windows exe from the artifacts of any passing CI run (`scripts/get-build.ps1`
 downloads them).
 
 The cleaning rules are guesses until we see real AQW messages, which is why
@@ -89,9 +90,8 @@ do it are closed.
 Reading your own network traffic doesn't touch the client, but Artix's rules
 ban "third-party programs" without saying which ones. A packet reader is the
 kind of tool that rule could be read to cover. We can't promise how Artix will
-treat it, and using it is at your own risk. The live module will ship off by
-default with this warning, and it won't ship at all if the capture shows the
-traffic is encrypted. See [Fair play](Fair-play.md).
+treat it, and using it is at your own risk. The live module ships with this
+warning and reads nothing until you press Start. See [Fair play](Fair-play.md).
 
 ## What we know and what we don't
 
@@ -230,8 +230,8 @@ entity ID; the `who` list ties entity IDs to names and classes.
 | Zone assignment | `event` with `zoneSet` (Queen Iona) | Room-wide only | `ZoneOwner { zone, player }` |
 | Position | `%xt%uotls%` with `tx`, `ty`; your own moves as `%xt%zm%mv%` | Yes | `Moved { player, x, y }` |
 
-The event types live in `core`, not in `live`, so the overlay's practice and
-replay modes can use them with the live module turned off.
+The event types live in `core`, not in `live`, so tests can play a recorded
+fight through the overlay without the live module.
 
 ## The parser
 
@@ -336,8 +336,7 @@ update, rather than half-read.
 1. Fill in the "What we know" table from the capture. Done for the runs of
    14 to 16 December 2026; phase changes, missed taunts and Speaker still
    need a capture.
-2. If the traffic is encrypted: drop Phase 3, delete the `live` crate, and
-   keep the overlay's guided and replay modes.
+2. If the traffic is encrypted: drop Phase 3 and delete the `live` crate.
 3. If it's plain text: write the parser against the saved text captures as
    test fixtures, then wire it to the overlay. The parser is in, and a daily
    run confirmed most of its fields; an Ultra fight with phase changes and

@@ -25,6 +25,9 @@ seconds.
    cargo run --release -p battlebook
    ```
 
+Add `--features live` for Live Mode and the overlay, as the release
+builds have.
+
 The finished exe is `target\release\battlebook.exe`; you can copy it anywhere.
 
 ## Linux

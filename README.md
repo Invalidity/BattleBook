@@ -19,7 +19,7 @@ the Ultras you've done. A goal tree for the items you're farming comes next. The
 
 ## What it does now
 
-BattleBook is in early development (version 0.1) and has no release yet.
+BattleBook is in early development (version 0.1).
 
 - **Ultras:** 29 Ultra bosses, the weeklies from Speaker to Grim Challenge
   and the Ultra dailies the Solaris guides cover. Pick a boss from the list
@@ -33,12 +33,14 @@ BattleBook is in early development (version 0.1) and has no release yet.
 - **Settings:** eight themes. Tome (parchment, deep red and gold) is the
   default; the others are Night Raid, Field Guide, Grimoire, Verdant,
   Frostbound, Forge and High Contrast.
-- **Record session and the overlay** (only in builds with the `live`
-  feature, which release builds won't have): Record session reads your own
-  game traffic between Start and Stop, and the overlay shows the fight on
+- **Live Mode and the overlay:** Live Mode reads your own game
+  traffic between Start and Stop, and the overlay shows the fight on
   widgets over the AQW window: boss HP, taunts, auras and deaths.
-  `Ctrl+Shift+B` switches the widgets between locked and edit. Both are
-  read-only; see [Fair play](docs/wiki/Fair-play.md).
+  `Ctrl+Shift+B` switches the widgets between locked and edit. Both only
+  read, but reading game traffic is a grey area under Artix's rules, so use
+  them at your own risk; see [Fair play](docs/wiki/Fair-play.md). They need
+  [Npcap](https://npcap.com/) on Windows, or libpcap on Linux. The rest of
+  the app works without it.
 - **Wiki crawler:** a separate command-line tool that reads AQW Wiki pages
   into a local database for the goal tree. See
   [Wiki crawler](docs/wiki/Wiki-crawler.md).
@@ -47,14 +49,14 @@ What comes after that is on the [roadmap](docs/wiki/Roadmap.md).
 
 ## Download
 
-There is no release yet. From v0.1.0, builds for Windows and Linux will be
-on the [Releases page](https://github.com/Invalidity/BattleBook/releases)
-with a `SHA256SUMS.txt` to check them against. The Windows build isn't
+Builds for Windows and Linux are on the
+[Releases page](https://github.com/Invalidity/BattleBook/releases), with a
+`SHA256SUMS.txt` to check them against. The Windows build isn't
 code-signed, so SmartScreen warns about it the first time.
 [Installing](docs/wiki/Installing.md) covers both systems and the checksum
 check.
 
-Until then, build it yourself:
+To build it yourself:
 
 ```sh
 git clone https://github.com/Invalidity/BattleBook.git
@@ -62,9 +64,8 @@ cd BattleBook
 cargo run --release -p battlebook
 ```
 
-Add `--features live` for Record session and the overlay; on Windows they
-also need [Npcap](https://npcap.com/), and on Linux libpcap. You need Rust and, on Windows, the
-Visual Studio Build Tools. See
+Add `--features live` for Live Mode and the overlay, which the release
+builds have. You need Rust and, on Windows, the Visual Studio Build Tools. See
 [Building from source](docs/wiki/Building-from-source.md).
 
 ## Made with AI
@@ -82,15 +83,15 @@ BattleBook will never include bots, automation, packet sending, shop or quest
 loading, or any change to the game client, and it never asks for your AQW
 password. Artix's rules ban bots, cheats and third-party programs without
 defining the last one, so using any outside tool with AQW carries some risk
-to your account. The default build works only from its built-in data and files you open.
-Record session, in `live` builds only, reads your own game traffic and never
-sends, changes or blocks any of it. See
+to your account. The Ultra cards work only from built-in data and files you
+open. Live Mode reads your own game traffic, only between Start and Stop,
+and never sends, changes or blocks any of it. See
 [Fair play and Artix's rules](docs/wiki/Fair-play.md).
 
 ## Privacy
 
 The app makes no network requests. It collects nothing, has no accounts and
-sends no telemetry. Record session saves its logs on your PC, with logins,
+sends no telemetry. Live Mode saves its logs on your PC, with logins,
 chat and tokens removed and player names swapped for player1, player2 and so
 on, and uploads nothing. The wiki crawler reads public AQW Wiki pages only
 when you run it and keeps what it fetches on your computer. See
