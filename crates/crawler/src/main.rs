@@ -243,6 +243,9 @@ fn run(args: Vec<String>) -> Result<(), String> {
             store.reparse().map_err(|e| e.to_string())?;
             let book = export::build(&store, now()).map_err(|e| e.to_string())?;
             book.validate().map_err(|e| e.to_string())?;
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            }
             std::fs::write(&out, book.to_json()).map_err(|e| format!("{}: {e}", out.display()))?;
             println!(
                 "Wrote {} items and {} goals to {} ({}).",
