@@ -97,7 +97,7 @@ pub struct AuraState {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PlayerState {
     pub hp: Option<u64>,
-    /// The most HP seen: `intHPMax` from `uotls`, or the highest `intHP`.
+    /// `intHPMax` from the latest `uotls`, or the highest `intHP` since.
     pub max_hp: Option<u64>,
     /// Mana and skill points from `ct`, with their most seen.
     pub mp: Option<u64>,
@@ -245,6 +245,14 @@ pub enum Update {
     Hit(Hit),
 }
 
+/// A player's most HP, mana and skill points, where known.
+#[derive(Debug, Clone, Copy)]
+struct Most {
+    hp: Option<u64>,
+    mp: Option<u64>,
+    sp: Option<u64>,
+}
+
 /// Reads game messages one at a time and keeps the fight state.
 #[derive(Debug, Default)]
 pub struct Parser {
@@ -259,6 +267,10 @@ pub struct Parser {
     /// `playerDeath`s whose character ID has no name yet, with their probe
     /// time, waiting for the HP 0 that names them.
     unnamed_deaths: Vec<(String, f64)>,
+    /// Players' most HP, mana and skill points on the maps before this one,
+    /// by lowercase name. The server doesn't always send them again after a
+    /// join.
+    earlier_most: HashMap<String, Most>,
     /// The most HP each monster has had.
     peaks: HashMap<String, u64>,
     /// Probe time of the fight's first moment.
@@ -278,6 +290,24 @@ impl Parser {
             config,
             state,
             ..Self::default()
+        }
+    }
+
+    /// A fresh parser for the next map, which still knows players' most HP,
+    /// mana and skill points.
+    pub fn for_next_map(&self, config: FightConfig) -> Self {
+        let mut earlier_most = self.earlier_most.clone();
+        for (name, p) in &self.state.players {
+            let most = Most {
+                hp: p.max_hp,
+                mp: p.max_mp,
+                sp: p.max_sp,
+            };
+            earlier_most.insert(name.to_lowercase(), most);
+        }
+        Self {
+            earlier_most,
+            ..Self::new(config)
         }
     }
 
@@ -538,17 +568,37 @@ impl Parser {
         if let Some(char_id) = inner.and_then(|o| o.get("ID")).and_then(id_text) {
             self.char_names.insert(char_id, name.to_string());
         }
-        let player = self.state.players.entry(name.to_string()).or_default();
+        let player = self.player_state(name);
         let most = |key: &str| inner.and_then(|o| o.get(key)).and_then(Value::as_u64);
+        // These replace what was known, since a class or gear change can lower
+        // them.
         if let Some(max) = most("intHPMax") {
-            player.max_hp = Some(player.max_hp.unwrap_or(0).max(max));
+            player.max_hp = Some(max.max(player.hp.unwrap_or(0)));
         }
         if let Some(max) = most("intMPMax") {
-            player.max_mp = Some(player.max_mp.unwrap_or(0).max(max));
+            player.max_mp = Some(max.max(player.mp.unwrap_or(0)));
         }
         if let Some(max) = most("intSPMax") {
-            player.max_sp = Some(player.max_sp.unwrap_or(0).max(max));
+            player.max_sp = Some(max.max(player.sp.unwrap_or(0)));
         }
+    }
+
+    /// A player's state. One new to this map starts with the most HP, mana
+    /// and skill points known from the maps before.
+    fn player_state(&mut self, name: &str) -> &mut PlayerState {
+        let earlier = &self.earlier_most;
+        self.state
+            .players
+            .entry(name.to_string())
+            .or_insert_with(|| match earlier.get(&name.to_lowercase()) {
+                Some(most) => PlayerState {
+                    max_hp: most.hp,
+                    max_mp: most.mp,
+                    max_sp: most.sp,
+                    ..PlayerState::default()
+                },
+                None => PlayerState::default(),
+            })
     }
 
     /// A player by entity ID: their name when known, else `p:<ID>`.
@@ -583,7 +633,7 @@ impl Parser {
                 if let Some(hp) = player.get("intHP").and_then(Value::as_u64) {
                     self.player_hp(at, name, hp, out);
                 }
-                let state = self.state.players.entry(name.clone()).or_default();
+                let state = self.player_state(name);
                 if let Some(mp) = player.get("intMP").and_then(Value::as_u64) {
                     state.mp = Some(mp);
                     state.max_mp = Some(state.max_mp.unwrap_or(0).max(mp));
@@ -758,7 +808,7 @@ impl Parser {
             self.name_unnamed_death(at, name);
         }
         let now = self.time(at);
-        let player = self.state.players.entry(name.to_string()).or_default();
+        let player = self.player_state(name);
         player.hp = Some(hp);
         player.max_hp = Some(player.max_hp.unwrap_or(0).max(hp));
         if hp > 0 {
@@ -974,7 +1024,7 @@ impl Parser {
 
     fn death_by_id(&mut self, at: f64, name: String, out: &mut Vec<Update>) {
         let now = self.time(at);
-        let player = self.state.players.entry(name.clone()).or_default();
+        let player = self.player_state(&name);
         // The same death may already have come as HP 0.
         if player.died_at.is_some_and(|t| now - t < SAME_DEATH) {
             return;
