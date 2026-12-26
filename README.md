@@ -30,7 +30,7 @@ BattleBook is in early development (version 0.1).
 - **Settings:** eight themes. Tome (parchment, deep red and gold) is the
   default; the others are Night Raid, Field Guide, Grimoire, Verdant,
   Frostbound, Forge and High Contrast.
-- **Record session and the overlay:** Record session reads your own game
+- **Live Mode and the overlay:** Live Mode reads your own game
   traffic between Start and Stop, and the overlay shows the fight on
   widgets over the AQW window: boss HP, taunts, auras and deaths.
   `Ctrl+Shift+B` switches the widgets between locked and edit. Both only
@@ -61,7 +61,7 @@ cd BattleBook
 cargo run --release -p battlebook
 ```
 
-Add `--features live` for Record session and the overlay, which the release
+Add `--features live` for Live Mode and the overlay, which the release
 builds have. You need Rust and, on Windows, the Visual Studio Build Tools. See
 [Building from source](docs/wiki/Building-from-source.md).
 
@@ -81,14 +81,14 @@ loading, or any change to the game client, and it never asks for your AQW
 password. Artix's rules ban bots, cheats and third-party programs without
 defining the last one, so using any outside tool with AQW carries some risk
 to your account. The Ultra cards work only from built-in data and files you
-open. Record session reads your own game traffic, only between Start and Stop,
+open. Live Mode reads your own game traffic, only between Start and Stop,
 and never sends, changes or blocks any of it. See
 [Fair play and Artix's rules](docs/wiki/Fair-play.md).
 
 ## Privacy
 
 The app makes no network requests. It collects nothing, has no accounts and
-sends no telemetry. Record session saves its logs on your PC, with logins,
+sends no telemetry. Live Mode saves its logs on your PC, with logins,
 chat and tokens removed and player names swapped for player1, player2 and so
 on, and uploads nothing. The wiki crawler reads public AQW Wiki pages only
 when you run it and keeps what it fetches on your computer. See

@@ -16,10 +16,10 @@ live module work the same way: Npcap underneath, BattleBook's own reader on
 top. Players install Npcap, not Wireshark. We found no public write-up of how
 RealmHound reads the game.
 
-## Record session (was the probe)
+## Live Mode (was the probe)
 
 The probe was a separate test program until 2026-12-17. It is now the
-Record session panel in the main app, built with the app's `live` feature,
+Live Mode panel in the main app, built with the app's `live` feature,
 which release builds have; the reading and cleaning code is the `live`
 crate, which has no UI. It:
 

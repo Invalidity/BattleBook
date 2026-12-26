@@ -1,7 +1,7 @@
 # Fair play and Artix's rules
 
 BattleBook is a planner. It works from public guides and pages and shows you
-what to farm and how a fight works. If you press Start in Record session, it
+what to farm and how a fight works. If you press Start in Live Mode, it
 also reads your own game traffic to follow a fight. It does not play the game
 for you.
 
@@ -28,16 +28,16 @@ the third-party rule. Using any outside tool with AQW is at your own risk.
 
 ## The live module
 
-The live module is Record session, a panel in the app. Release builds have
-it; a build from source has it only with the app's `live` feature. Record
-session reads this PC's own game traffic through Npcap (libpcap on Linux),
+The live module is the app's Live Mode page. Release builds have
+it; a build from source has it only with the app's `live` feature. Live
+Mode reads this PC's own game traffic through Npcap (libpcap on Linux),
 only between Start and Stop. If you never press Start, or never install
 Npcap, BattleBook reads no traffic. The check that decided it could
 go ahead found the game's messages in plain text; the
 [live capture plan](Live-capture-plan.md) has the details.
 
 Reading your own traffic doesn't touch the client, but it's a grey area under
-the "third-party programs" rule. Record session only reads: it never sends,
+the "third-party programs" rule. Live Mode only reads: it never sends,
 writes, changes, blocks or injects packets or code, and a test
 (`crates/live/tests/read_only.rs`) fails if the crate's source uses pcap's
 sending functions.
@@ -45,8 +45,8 @@ sending functions.
 ## The overlay
 
 The [overlay](Overlay-plan.md) is a set of separate widget windows drawn on
-top of the game, opened by Record session's Start. It doesn't touch the
-client or read its memory. It shows the fight that Record session follows: boss HP,
+top of the game, opened by Live Mode's Start. It doesn't touch the
+client or read its memory. It shows the fight that Live Mode follows: boss HP,
 taunts, auras and deaths.
 
 Please don't discuss the live module on Artix's forums or Discord; their

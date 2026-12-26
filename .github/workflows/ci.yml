@@ -82,7 +82,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.profile }}
-      # --all-features turns on the app's live feature, so the Record session
+      # --all-features turns on the app's live feature, so the Live Mode
       # panel and the live feed are checked, tested and in the test build.
       - name: Clippy
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings

@@ -3,7 +3,7 @@
 //! The main window has a sidebar with its sections: the Ultra cards, built
 //! from the timings in `data/ultra_timings.yaml` with the guide lines from
 //! `data/ultras.yaml` behind a toggle;
-//! with the `live` feature (off by default), the Record session panel,
+//! with the `live` feature (off by default), the Live Mode panel,
 //! which reads your own game traffic and drives the overlay widgets; and
 //! Settings, where the window's theme is picked (Tome by default).
 
@@ -48,7 +48,7 @@ impl Section {
         match self {
             Self::Ultras => "Ultras",
             #[cfg(feature = "live")]
-            Self::Record => "Record session",
+            Self::Record => "Live Mode",
             Self::Settings => "Settings",
         }
     }

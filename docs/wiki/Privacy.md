@@ -6,9 +6,9 @@ The app makes no network requests. It shows the Ultra data built into it, or
 a file you choose. It has no accounts, collects nothing and sends no
 telemetry or crash reports.
 
-## Record session
+## Live Mode
 
-Record session reads network traffic on your own PC through Npcap (libpcap
+Live Mode reads network traffic on your own PC through Npcap (libpcap
 on Linux), only between Start and Stop, and never sends anything. It saves two text files in a `recordings` folder next
 to the exe: the session log and a list of commands BattleBook doesn't read
 yet. Before saving, it removes login, system and chat messages, hides

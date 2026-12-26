@@ -68,7 +68,7 @@ jobs:
         with:
           key: release
 
-      # The live feature adds Record session and the overlay.
+      # The live feature adds Live Mode and the overlay.
       - name: Test
         run: cargo test --workspace --locked --all-features
 

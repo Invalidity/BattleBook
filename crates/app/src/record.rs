@@ -1,4 +1,4 @@
-//! The Record session panel in the main window (the `live` feature). Start
+//! The Live Mode panel in the main window (the `live` feature). Start
 //! reads your own game traffic and drives the overlay widgets from it; Stop
 //! saves a cleaned log and a list of the commands the parser didn't read.
 //! Read-only: nothing is sent, changed or blocked.
@@ -307,7 +307,7 @@ impl Render for RecordPanel {
                 h_flex()
                     .gap_2()
                     .items_baseline()
-                    .child(div().font_weight(FontWeight::BOLD).child("Record session"))
+                    .child(div().font_weight(FontWeight::BOLD).child("Live Mode"))
                     .child(
                         div()
                             .text_xs()

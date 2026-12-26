@@ -30,7 +30,7 @@ repository's GitHub wiki.
 - [Wiki crawler](Wiki-crawler.md): running the crawler, its politeness
   rules, the license on its data and the database it builds.
 - [Overlay plan](Overlay-plan.md): the in-fight overlay.
-- [Live capture plan](Live-capture-plan.md): how Record session finds and
+- [Live capture plan](Live-capture-plan.md): how Live Mode finds and
   cleans your own game traffic, what the game sends, and the Wireshark
   fallback.
 - [Project layout](Project-layout.md)

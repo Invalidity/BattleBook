@@ -1,7 +1,7 @@
 # Overlay plan
 
 BattleBook has two parts. The main app shows the Ultra cards: read them before
-a fight. Live is Record session and the overlay: small, see-through windows on
+a fight. Live Mode opens the overlay: small, see-through windows on
 top of the game that follow the fight from your own game traffic, since
 watching a card in another window mid-fight is too much to ask. The widgets
 are built (see [The widgets](#the-widgets)); the callouts marked below are
@@ -13,7 +13,7 @@ still a plan.
   other windows, and lets clicks pass through to the game underneath.
 - It never injects into the game client, reads its memory or changes its
   files. Artix's client doesn't know it's there.
-- Start in Record session opens it. Locked means click-through;
+- Start in Live Mode opens it. Locked means click-through;
   `Ctrl+Shift+B` switches to edit, to move the widgets.
 
 ## Where the data comes from
@@ -110,7 +110,7 @@ so the fight area stays clear. The taunt bar and alerts stay inside, near
 the fight. A docked widget that wouldn't fit on the screen, such as when AQW
 is maximized, goes back to its place inside. In edit mode a widget dropped
 against the outside of the frame snaps there. Both switches are in the
-Record session panel and start off. A docked widget sits over the desktop
+Live Mode panel and start off. A docked widget sits over the desktop
 or another window, so it always draws a solid panel and never dims, in
 either style and at any opacity.
 
@@ -146,7 +146,7 @@ Most auras a monster casts come with no `icon` in the message at all
 (Chaorrupted, Dirge of Astravia, Darkon's notes and the boss's own buffs in
 the 17 December recording), so they keep their letter chip.
 
-**Quiet by default.** Panels are 55% opaque (the Record session panel has a
+**Quiet by default.** Panels are 55% opaque (the Live Mode panel has a
 slider) and text has a dark outline, so the game shows through. A widget
 that hasn't changed for 4 seconds dims to 40%; countdowns and HP ticks
 don't count as changes. Holding the peek key (`Alt` by default) shows full
@@ -204,7 +204,7 @@ parse stops the overlay with the reason, so a typo is never overwritten.
 
 `style` is `compact` (see-through panels) or `minimal` (no panels, outlined
 text only). `opacity` runs from 0.2 to 1 and sets the panels inside the
-game window; docked widgets and your bars are always solid. `party_two_lines` is the Record session panel's "Two-line party rows" switch. The widget keys are `boss_strip`,
+game window; docked widgets and your bars are always solid. `party_two_lines` is the Live Mode panel's "Two-line party rows" switch. The widget keys are `boss_strip`,
 `party`, `taunt_bar`, `alerts` and `your_bars`; `docked_widgets` holds
 their docked places the same way. Places saved for the old `boss`,
 `taunt`, `auras` and `deaths` widgets are ignored.
@@ -215,7 +215,7 @@ them. The peek key is one key: Alt, Ctrl, Shift, a letter, a digit or F1 to
 F24. It's only read while the game is in front, and the game still gets
 it.
 
-The widgets are fed by the Record session panel in the main app, built with
+The widgets are fed by the Live Mode panel in the main app, built with
 the `live` feature (`cargo run -p battlebook --features live`). Start opens
 the widgets and feeds them the recording as it fills; they pick the Ultra's
 card when you enter its room and stay empty elsewhere. Stop saves the log
@@ -256,5 +256,5 @@ Suggested wording for the overlay's first-run notice and the README:
 2. Overlay window spike on Windows: transparent, on top, click-through,
    locked and unlocked from the main window.
 3. The widgets, fed by recorded timelines and saved logs for testing.
-4. Live feed from Record session. Steps 1 to 4 are done.
+4. Live feed from Live Mode. Steps 1 to 4 are done.
 5. The callouts still marked planned above.

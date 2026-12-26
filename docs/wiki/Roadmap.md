@@ -48,7 +48,7 @@ source and included in releases).
    default, with a ban-risk warning. Feeds the overlay. Dropped if the traffic
    is encrypted. The check itself is in the
    [live capture plan](Live-capture-plan.md). The traffic is plain text, so
-   this is now the app's `live` feature: the Record session panel and the
+   this is now the app's `live` feature: the Live Mode panel and the
    live feed to the overlay. Release builds include it, and it reads only
    between Start and Stop.
 
