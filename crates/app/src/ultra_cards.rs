@@ -241,7 +241,7 @@ pub fn axis_labels(phase: &TimingPhase) -> Vec<String> {
         .collect()
 }
 
-fn chip(text: impl Into<SharedString>, bg: Hsla, fg: Hsla) -> Div {
+pub(crate) fn chip(text: impl Into<SharedString>, bg: Hsla, fg: Hsla) -> Div {
     div()
         .px_2()
         .py_0p5()
@@ -252,7 +252,7 @@ fn chip(text: impl Into<SharedString>, bg: Hsla, fg: Hsla) -> Div {
         .child(text.into())
 }
 
-fn section_label(text: impl Into<SharedString>, p: &Palette) -> Div {
+pub(crate) fn section_label(text: impl Into<SharedString>, p: &Palette) -> Div {
     div()
         .text_xs()
         .font_weight(FontWeight::SEMIBOLD)

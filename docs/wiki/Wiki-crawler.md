@@ -1,8 +1,9 @@
 # Wiki crawler
 
 `battlebook-crawler` reads the [AQW Wiki](http://aqwwiki.wikidot.com/) into a
-SQLite file that the goal tree will be built on. There is one crawler for the
-whole project, and it works through the wiki in a fixed order:
+SQLite file, and writes the item data file that the app's [Ledger](Ledger.md)
+reads. There is one crawler for the whole project, and it works through the
+wiki in a fixed order:
 
 1. **Most-farmed items**, the `farmed` list in `data/crawl/seeds.yaml`, and
    everything each one needs.
@@ -33,6 +34,7 @@ arrives, and the next run picks up where this one stopped.
 | `request SLUG...` | Queue pages players asked for. The slug is the end of the wiki address: `void-aura` for `aqwwiki.wikidot.com/void-aura`. |
 | `status` | Pages stored, the queue by tier and state, and any pages that failed. |
 | `tree SLUG` | What an item needs, from the pages crawled so far. |
+| `export` | Write `aqw-items.json`, the file the Ledger reads. `--out FILE` picks another name. See below. |
 | `refresh` | Queue every page again. On the next `crawl`, pages younger than `--max-age` are parsed again from the cache without a request, so a parser fix reaches them; older pages are fetched again. |
 | `credits` | The license notice and every stored page with the editors it thanks. |
 
@@ -69,6 +71,30 @@ Necrotic Sword of Doom (Sword)
 Each item is broken down the first time it comes up; later mentions say
 "see above". "Not crawled yet" means the crawl hasn't reached that page.
 
+## The item data file
+
+```sh
+cargo run --release -p battlebook-crawler -- export
+```
+
+`export` turns the database into `aqw-items.json`: every item with its merges,
+the quests that reward it, the monsters that drop it and where it is. It
+first reads the stored pages again with the current parser, so a parser fix
+needs no new crawl, and it asks the wiki for nothing. It ends by listing any
+needed item or quest page that isn't in the database; `refresh` and then
+`crawl` fetch those.
+
+Counts are per merge or per quest turn-in, as the wiki lists them. A merge has
+how many it gives when that's more than one (`gives`). A quest has how many one
+turn-in gives (`gives_min` to `gives_max`), and `random` when it doesn't give
+the item every time. The layout is in `crates/core/src/items.rs`. Its number
+(`schema`) goes up when the layout changes, and the app only reads files with
+its own number, so a new app version can need a new export.
+
+The file has no page text. It holds the license, the notice, and the address
+and editors of every page it came from, and the app refuses a file without
+them.
+
 ## Being polite to the wiki
 
 The wiki is run by volunteers on a free host. The crawler keeps to these
@@ -101,9 +127,9 @@ The wiki's text is licensed
 everything the crawler stores. The database says so itself: its `meta` table
 holds the license, its address and a notice, and the `pages` table keeps each
 page's address and the "Thanks to" line naming the editors who wrote it.
-`battlebook-crawler credits` prints all of it. When BattleBook ships the
-database as a release download, it goes out under the same license with that
-credit; see [DATA_LICENSE.md](../DATA_LICENSE.md).
+`battlebook-crawler credits` prints all of it. The item data file carries the
+same license, notice and credits. When BattleBook ships either as a release
+download, it goes out under that license with that credit; see [DATA_LICENSE.md](../DATA_LICENSE.md).
 
 ## No Artix art
 
@@ -124,7 +150,8 @@ load it at run time, never bundle it.
 | `item_locations` | Where an item is: a map, or a shop and its map. |
 | `recipes` | Merge materials and counts; rows with the same `recipe` number are one merge. |
 | `item_quests`, `item_drops` | Quests that reward an item, monsters that drop it. |
-| `quests`, `quest_items` | Each quest on a quest page, its requirements, and its required and reward items. |
+| `quests`, `quest_items` | Each quest on a quest page, its requirements, what one turn-in takes (`required`), what it always gives (`reward`) and what it gives some of the time (`random`). |
+| `loose_needs` | What a merge or quest needs that has no page of its own, such as a drop that only exists during the quest, and who drops it. |
 | `shop_items`, `monster_drops` | Shop rows with their costs, and monster drop lists. |
 
 ## Adding seeds and requests

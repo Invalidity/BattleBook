@@ -1,9 +1,11 @@
 BattleBook test build
 
 The main app with the live feature on. The sidebar has Ultras, Resets,
-Live Mode and Settings; Live Mode holds the recording controls and
-the overlay switches. It opens no console window; to read its log
-messages, start it from a terminal (.\battlebook.exe in PowerShell).
+Ledger, Live Mode and Settings. The Ledger needs aqw-items.json,
+which isn't in this build; the page says where to put it. Live
+Mode holds the recording controls and the overlay switches. It
+opens no console window; to read its log messages, start it from
+a terminal (.\battlebook.exe in PowerShell).
 
 Live Mode reads your own network traffic to follow the fight
 in the overlay widgets. It never sends, changes or blocks any

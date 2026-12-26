@@ -9,7 +9,8 @@ An unofficial AQW companion for Ultras and item goals.
 BattleBook is a desktop app for AdventureQuest Worlds players. Today it holds
 a card for each Ultra boss: its mechanics, timings, tips, comps and taunt
 plans. It also counts down to the daily and weekly resets, with a checklist of
-the Ultras you've done. A goal tree for the items you're farming comes next. The app never changes the game client or reads its memory.
+the Ultras you've done, and the Ledger tracks what an item you're farming for
+needs. The app never changes the game client or reads its memory.
 
 > BattleBook is a fan project. It is not affiliated with, endorsed by or
 > supported by Artix Entertainment. AdventureQuest Worlds and AQW are
@@ -30,6 +31,9 @@ BattleBook is in early development (version 0.1).
 - **Resets:** countdowns to the weekly and daily resets, and a checklist of
   the Ultras. A tick clears itself when that Ultra resets. See
   [Resets](docs/wiki/Resets.md).
+- **Ledger:** pick an item goal and see everything it needs, with how much of
+  each you have. It needs an item data file made with the wiki crawler, which
+  no release includes yet. See [The Ledger](docs/wiki/Ledger.md).
 - **Settings:** eight themes. Tome (parchment, deep red and gold) is the
   default; the others are Night Raid, Field Guide, Grimoire, Verdant,
   Frostbound, Forge and High Contrast.
@@ -42,7 +46,7 @@ BattleBook is in early development (version 0.1).
   [Npcap](https://npcap.com/) on Windows, or libpcap on Linux. The rest of
   the app works without it.
 - **Wiki crawler:** a separate command-line tool that reads AQW Wiki pages
-  into a local database for the goal tree. See
+  into a local database, and makes the Ledger's item data file from it. See
   [Wiki crawler](docs/wiki/Wiki-crawler.md).
 
 What comes after that is on the [roadmap](docs/wiki/Roadmap.md).

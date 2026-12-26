@@ -770,6 +770,7 @@ dependencies = [
 name = "battlebook-crawler"
 version = "0.1.0"
 dependencies = [
+ "battlebook-core",
  "ego-tree",
  "rusqlite",
  "scraper",

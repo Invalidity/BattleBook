@@ -7,7 +7,8 @@ with the AQW client.
 ## MVP
 
 - **Goal tree:** pick a target item and see everything it needs (quests,
-  merges, drops, Ultras) with have/need counts and a farm route by map.
+  merges, drops, Ultras) with have/need counts and a farm route by map. Built
+  as [the Ledger](Ledger.md), without the farm route.
 - **Ultra helper:** a mechanics card per boss (phases, abilities, buffs and
   debuffs, taunt rotation, comps and builds), every line with its sources and
   a fact-check status, plus fight timers started from the main window or

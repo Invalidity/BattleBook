@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use battlebook_crawler::polite::{DEFAULT_DELAY, MIN_DELAY, USER_AGENT};
 use battlebook_crawler::store::NOTICE;
 use battlebook_crawler::{
-    HttpFetcher, Options, Slug, Store, SystemClock, Tier, crawl, seeds, tree,
+    HttpFetcher, Options, Slug, Store, SystemClock, Tier, crawl, export, seeds, tree,
 };
 
 const HELP: &str = "\
@@ -33,6 +33,10 @@ COMMANDS
   status    What's queued, done and failed.
   tree SLUG [--depth N]
             Print what an item needs, from the pages crawled so far.
+  export [--out FILE]
+            Write the item data file the app's Ledger page reads (default
+            aqw-items.json). Stored pages are read again first with this
+            version's parser. Asks the wiki for nothing.
   refresh   Queue every page again. On the next crawl, fresh pages are parsed
             again from the cache; pages older than --max-age are fetched again.
   credits   The license and the wiki pages the data comes from.
@@ -224,6 +228,56 @@ fn run(args: Vec<String>) -> Result<(), String> {
             let store = open()?;
             let node = tree::build(&store, slug.as_str(), depth).map_err(|e| e.to_string())?;
             print!("{}", tree::render(&node));
+            Ok(())
+        }
+        "export" => {
+            let out = PathBuf::from(
+                args.take("--out")?
+                    .unwrap_or_else(|| battlebook_core::items::ITEM_FILE.into()),
+            );
+            args.done()?;
+            if !db.exists() {
+                return Err(format!("no database at {}", db.display()));
+            }
+            let mut store = open()?;
+            store.reparse().map_err(|e| e.to_string())?;
+            let book = export::build(&store, now()).map_err(|e| e.to_string())?;
+            book.validate().map_err(|e| e.to_string())?;
+            if book.items.is_empty() {
+                return Err("no items crawled yet, so there is nothing to export".into());
+            }
+            if let Some(dir) = out.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            }
+            std::fs::write(&out, book.to_json()).map_err(|e| format!("{}: {e}", out.display()))?;
+            println!(
+                "Wrote {} items and {} goals to {} ({}).",
+                book.items.len(),
+                book.goals.len(),
+                out.display(),
+                book.license
+            );
+            let unread = export::unread(&book);
+            if !unread.is_empty() {
+                println!(
+                    "{} needed items have no page in this database, so they show without a way to get them:",
+                    unread.len()
+                );
+                for key in unread {
+                    println!("  {key}");
+                }
+            }
+            let quests = export::unread_quests(&store, &book).map_err(|e| e.to_string())?;
+            if !quests.is_empty() {
+                println!(
+                    "{} quest pages aren't in this database, so their quests show without what they take \
+                     (`refresh`, then `crawl`, reads them):",
+                    quests.len()
+                );
+                for page in quests {
+                    println!("  {page}");
+                }
+            }
             Ok(())
         }
         "refresh" => {

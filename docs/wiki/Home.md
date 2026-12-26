@@ -14,6 +14,7 @@ repository's GitHub wiki.
 - [Building from source](Building-from-source.md)
 - [Reading the Ultra cards](Ultra-cards.md): what each status and kind means.
 - [Resets](Resets.md): the reset times, the checklist and their sources.
+- [The Ledger](Ledger.md): item goals, and the data file they need.
 
 ## Policies
 
