@@ -39,7 +39,9 @@ BattleBook is in early development (version 0.1).
   Frostbound, Forge and High Contrast.
 - **Live Mode and the overlay:** Live Mode reads your own game
   traffic between Start and Stop, and the overlay shows the fight on
-  widgets over the AQW window: boss HP, taunts, auras and deaths.
+  widgets over the AQW window: boss HP, taunts, auras and deaths. The
+  [Ultra Helper](docs/wiki/Ultra-helper.md) follows the boss's attack order:
+  what he does now, whose turn it is and what comes next.
   `Ctrl+Shift+B` switches the widgets between locked and edit. Both only
   read, but reading game traffic is a grey area under Artix's rules, so use
   them at your own risk; see [Fair play](docs/wiki/Fair-play.md). They need

@@ -19,9 +19,12 @@ npcap.com, the same driver RealmShark uses).
    the saved log.
 3. Press Start, then join an Ultra. The widgets pick the Ultra's card
    when you enter the room and stay empty in town.
-4. Ctrl+Shift+B switches the widgets between Locked and Edit.
-5. Press Mark event at moments you want to find later.
-6. Press Stop and save. Two files go in the recordings folder next
+4. The turn strip under Music says what the boss does now, whose turn
+   it is and what comes next. Under Ultra Helper on the Live Mode page
+   you can set who takes what; left on Auto it goes by what it sees.
+5. Ctrl+Shift+B switches the widgets between Locked and Edit.
+6. Press Mark event at moments you want to find later.
+7. Press Stop and save. Two files go in the recordings folder next
    to the exe: the cleaned session log, and a list of the commands
    BattleBook doesn't read yet with a few examples. Read them before
    you share them.

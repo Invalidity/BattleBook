@@ -132,5 +132,13 @@ fn kind(event: &Event) -> &'static str {
         Event::Death { .. } => "Death",
         Event::ZoneOwner { .. } => "ZoneOwner",
         Event::Moved { .. } => "Moved",
+        Event::Action { .. } => "Action",
+        Event::Line { .. } => "Line",
+        Event::MonsterHp { .. } => "MonsterHp",
+        Event::MonsterTaunt { .. } => "MonsterTaunt",
+        Event::MonsterReset { .. } => "MonsterReset",
+        Event::Zone { .. } => "Zone",
+        Event::Class { .. } => "Class",
+        Event::Pressed { .. } => "Pressed",
     }
 }

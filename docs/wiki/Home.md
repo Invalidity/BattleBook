@@ -31,6 +31,8 @@ repository's GitHub wiki.
 - [Roadmap](Roadmap.md): the MVP, the data plan and the phases.
 - [Wiki crawler](Wiki-crawler.md): running the crawler, its politeness
   rules, the license on its data and the database it builds.
+- [The Ultra Helper](Ultra-helper.md): what the overlay's turn strip and boss
+  panels show in a fight.
 - [Overlay plan](Overlay-plan.md): the in-fight overlay.
 - [Live capture plan](Live-capture-plan.md): how Live Mode finds and
   cleans your own game traffic, what the game sends, and the Wireshark

@@ -4,11 +4,11 @@
 BattleBook/
   assets/      icon (SVG sources: full, 32 px and 16-24 px; ICO for the Windows exe; PNG)
   crates/
-    core/      Ultra cards, class rotations, reset times (data/resets.yaml), data loading and validation, fight events and the overlay's fight board
-    app/       the GPUI desktop app, the overlay test (src/overlay.rs) and the fight panel with its timeline replay (src/fight_overlay.rs)
+    core/      Ultra cards, class rotations, reset times (data/resets.yaml), data loading and validation, fight events, the overlay's fight board and the Ultra Helper (src/turns.rs follows a boss's order, src/helper.rs turns it into words)
+    app/       the GPUI desktop app, the overlay test (src/overlay.rs) the fight clock (src/fight_overlay.rs), the overlay widgets (src/widgets) and the team plan on the Live Mode page (src/plan.rs)
     crawler/   AQW Wiki crawler: polite fetching, SQLite cache and queue, page parser, prerequisite tree
     live/      read-only capture probe, fight-state parser, DPS logger and probe log replay (built with the app's `live` feature)
-  data/        ultras.yaml, classes/*.json and the crawl's seed and request lists in crawl/ (CC BY-SA 3.0)
+  data/        ultras.yaml, ultra_helper.yaml (boss orders and class cues), classes/*.json and the crawl's seed and request lists in crawl/ (CC BY-SA 3.0)
   docs/        licenses, attribution, screenshots and these wiki pages
 ```
 

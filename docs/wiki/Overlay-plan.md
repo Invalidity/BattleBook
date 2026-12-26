@@ -30,11 +30,11 @@ saved log. That's a developer's tool, not a mode in the app.
 | --- | --- | --- |
 | Phase callouts ("Phase 2: his crits heal him") | Changes on its own when HP crosses the card's threshold | Yes |
 | Taunt countdown | Who holds the taunt and for how long | Yes |
-| Whose taunt is next | Counts down to the next attack the card says to taunt, names the player due | Planned |
+| The boss's order, whose turn it is and what comes next | The [Ultra Helper](Ultra-helper.md)'s turn strip and boss panels | Yes |
 | Taunt landed or missed | A short "taunted by player2" or "missed: Listen stun" | Planned |
-| Double-taunt warning (Darkon) | A line when one player taunts twice in a row | Yes |
+| Double-mouth warning (Darkon) | WAIT while the other taunter's mouth is due, and red once you're Grown | Yes |
 | Party debuffs | Who has Truth, a stun or Crit Invert, with time left | Yes |
-| Zone callouts (Speaker) | Only if zone data turns out to be sent; otherwise the card's list | Planned |
+| Zone callouts (Speaker) | Whose zone it is, from your team's plan: the game doesn't send who stands where | Yes |
 | Spoken callouts | Optional | Planned |
 
 Spoken callouts read the same short lines aloud, off by default, with a volume
@@ -98,15 +98,15 @@ place on the game window, like HunterPie's:
 
 | Widget | Default place | Shows |
 | --- | --- | --- |
-| Boss strip | Top right, above the boss's name | Name, fight time, phase, the next one or two mechanics (the card's hard timer and the next phase's HP), and the boss's auras as chips: the auras the card names first, then the boss's own buffs, then what the party put on it, five at most. An HP bar only with `aqw_hide_ui`, since the game's target frame already shows it. The fight time and the hard timer start when the boss first takes damage and start over when it resets to full HP, dies, or the whole party is dead |
-| Party | The free left column | One row per player (the game writes a name in different cases in different messages; it's still one row), taunters first: HP % with a bar, Focus seconds on the holder's tag, and their auras as chips. When the Ultra's timings list auras to watch (`watch` in `data/ultra_timings.yaml`, up to three per phase), each gets a column, so who has it is one glance down; the other auras become a count. Without a watch list the row shows its three most important chips (watched and card-named auras, then monster debuffs, then timed buffs) and a count. `party_two_lines` puts each row on two lines with up to eight chips, for the first four players. A dead player's row greys out with how long ago they died |
-| Taunt bar | Under the Music button | Who holds the taunt with a bar counting down; red for 3 seconds when it drops, then gone. A line when one player taunts twice in a row |
-| Alerts | Under the taunt bar | One line for 3 seconds: a phase change, or the hard timer 10 seconds out |
+| Boss strip | Top right, above the boss's name | Name, fight time, phase, the next one or two mechanics (the card's hard timer and the next phase's HP), and the boss's own panel when the [Ultra Helper](Ultra-helper.md) has one, the boss's auras as chips: the auras the card names first, then the boss's own buffs, then what the party put on it, five at most. An HP bar only with `aqw_hide_ui`, since the game's target frame already shows it. The fight time and the hard timer start when the boss first takes damage and start over when it resets to full HP, dies, or the whole party is dead |
+| Party | The free left column, or under the boss strip on Nulgath, who stands on the left, until you move it yourself | One row per player (the game writes a name in different cases in different messages; it's still one row), taunters first: HP % with a bar, Focus seconds on the holder's tag, and their auras as chips. When the Ultra's timings list auras to watch (`watch` in `data/ultra_timings.yaml`, up to three per phase), each gets a column, so who has it is one glance down; the other auras become a count. Without a watch list the row shows its three most important chips (watched and card-named auras, then monster debuffs, then timed buffs) and a count. `party_two_lines` puts each row on two lines with up to eight chips, for the first four players. A dead player's row greys out with how long ago they died |
+| Turn strip | Under the Music button | What the boss does now, whose step it is with a countdown, what comes next, your class's skill when there's a moment for it, and who holds Focus with a bar counting down. See [the Ultra Helper](Ultra-helper.md) |
+| Alerts | Under the turn strip | One line for 3 seconds: a phase change, or the hard timer 10 seconds out |
 | Your bars | Where the game's portrait is | Only with `aqw_hide_ui`: your HP, mana and skill points, since Hide UI hides the game's own. You are the player named in the `tfer` your client sends when you join a map, so the bars appear after your first `/join` while recording |
 
 **Docked.** With `docked` on, the boss strip sits just outside the game
 window's right edge and the party and your bars just outside its left edge,
-so the fight area stays clear. The taunt bar and alerts stay inside, near
+so the fight area stays clear. The turn strip and alerts stay inside, near
 the fight. A docked widget that wouldn't fit on the screen, such as when AQW
 is maximized, goes back to its place inside. In edit mode a widget dropped
 against the outside of the frame snaps there. Both switches are in the
@@ -149,7 +149,8 @@ the 17 December recording), so they keep their letter chip.
 **Quiet by default.** Panels are 55% opaque (the Live Mode panel has a
 slider) and text has a dark outline, so the game shows through. A widget
 that hasn't changed for 4 seconds dims to 40%; countdowns and HP ticks
-don't count as changes. Holding the peek key (`Alt` by default) shows full
+don't count as changes. The turn strip and a boss's own panel don't dim while
+they count something down. Holding the peek key (`Alt` by default) shows full
 names, the phase name and aura names in the party list.
 
 `core`'s `board` module works out what to show from timeline events and the
@@ -197,7 +198,7 @@ parse stops the overlay with the reason, so a typo is never overwritten.
   "aqw_hide_ui": false,
   "docked": false,
   "widgets": {
-    "taunt_bar": { "x": "middle", "y": "start", "dx": 62, "dy": 88 }
+    "turn_strip": { "x": "middle", "y": "start", "dx": 125, "dy": 88 }
   }
 }
 ```
@@ -205,9 +206,12 @@ parse stops the overlay with the reason, so a typo is never overwritten.
 `style` is `compact` (see-through panels) or `minimal` (no panels, outlined
 text only). `opacity` runs from 0.2 to 1 and sets the panels inside the
 game window; docked widgets and your bars are always solid. `party_two_lines` is the Live Mode panel's "Two-line party rows" switch. The widget keys are `boss_strip`,
-`party`, `taunt_bar`, `alerts` and `your_bars`; `docked_widgets` holds
+`party`, `turn_strip`, `alerts` and `your_bars`; `docked_widgets` holds
 their docked places the same way. Places saved for the old `boss`,
-`taunt`, `auras` and `deaths` widgets are ignored.
+`taunt`, `taunt_bar`, `auras` and `deaths` widgets are ignored.
+
+Your team's plan for the Ultra Helper is in `helper.json` in the same folder,
+written as you change it on the Live Mode page.
 
 The hotkey takes Ctrl, Shift and Alt with a letter, a digit, F1 to F24 or
 ScrollLock. Letters and digits need Ctrl or Alt, so typing in chat can't hit

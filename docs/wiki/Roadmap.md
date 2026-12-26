@@ -12,7 +12,8 @@ with the AQW client.
 - **Ultra helper:** a mechanics card per boss (phases, abilities, buffs and
   debuffs, taunt rotation, comps and builds), every line with its sources and
   a fact-check status, plus fight timers started from the main window or
-  the overlay, with no hotkey needed.
+  the overlay, with no hotkey needed. In a fight the
+  [Ultra Helper](Ultra-helper.md) follows the boss's order.
 - **Resets:** weekly and daily Ultra checklists and reset timers. Built: see
   [Resets](Resets.md).
 

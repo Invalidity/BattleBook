@@ -161,14 +161,22 @@ fn documented_the_boss_is_the_monster_with_the_most_hp() {
     );
     assert_eq!(parser.state().boss.as_deref(), Some("2"));
     assert_eq!(
-        events,
-        [Event::BossHp {
+        events[0],
+        Event::BossHp {
             hp: 7_500_000,
             max_hp: 7_500_000
+        }
+    );
+    // With more than one, each one's HP also comes under its number.
+    assert_eq!(events.len(), 4);
+    // A crystal losing HP isn't the boss.
+    assert_eq!(
+        feed_in(&mut parser, 1.0, &ct(r#""m":{"1":{"intHP":300}}"#)),
+        [Event::MonsterHp {
+            monster: "1".into(),
+            hp: 300
         }]
     );
-    // A crystal losing HP isn't the boss.
-    assert!(feed_in(&mut parser, 1.0, &ct(r#""m":{"1":{"intHP":300}}"#)).is_empty());
     assert_eq!(parser.state().monsters["1"], 300);
 }
 
@@ -184,11 +192,11 @@ fn documented_a_set_boss_wins_over_the_biggest_monster() {
         &ct(r#""m":{"1":{"intHP":400},"2":{"intHP":7500000}}"#),
     );
     assert_eq!(
-        events,
-        [Event::BossHp {
+        events[0],
+        Event::BossHp {
             hp: 400,
             max_hp: 400
-        }]
+        }
     );
 }
 
@@ -219,9 +227,11 @@ fn documented_own_skill_uses_come_from_gar() {
         Direction::Out,
         "%xt%zm%gar%1%0%a1>p:198090,a1>p:198180%wvz%",
     );
-    let [Update::Skill(skill)] = updates.as_slice() else {
+    let [Update::Skill(skill), Update::Event(pressed)] = updates.as_slice() else {
         panic!("expected one skill use: {updates:?}");
     };
+    // The class's first skill is on key 2; 1 is the auto attack.
+    assert_eq!(pressed.event, Event::Pressed { key: 2 });
     assert_eq!(skill.slot, "a1");
     assert_eq!(skill.targets, ["p:198090", "p:198180"]);
     assert!((skill.at - 1.25).abs() < 1e-9);
@@ -239,14 +249,14 @@ fn documented_unread_commands_are_counted_and_dropped() {
     parser.feed(
         0.0,
         Direction::In,
-        &xt(r#"{"cmd":"updateClass","uid":271281,"sClassName":"Legion Revenant"}"#),
+        &xt(r#"{"cmd":"updateQuest","iIndex":3}"#),
     );
     // System messages and broken text are skipped without a count.
     parser.feed(0.0, Direction::In, "<msg t='sys'><body action='x'/></msg>");
     parser.feed(0.0, Direction::In, "{not json");
     let unread = &parser.state().unread;
     assert_eq!(unread.get("moveToCell"), Some(&2));
-    assert_eq!(unread.get("updateClass"), Some(&1));
+    assert_eq!(unread.get("updateQuest"), Some(&1));
     assert_eq!(unread.len(), 2);
     assert!(parser.events().is_empty());
 }
@@ -432,11 +442,14 @@ fn documented_a_wipe_resets_hp_phases_and_boss_auras() {
     let reset = feed_in(
         &mut parser,
         30.0,
-        &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":10000000}}"#),
+        &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":10000000,"intState":1}}"#),
     );
     assert_eq!(
         reset,
         [
+            Event::MonsterReset {
+                monster: "1".into()
+            },
             Event::AuraOff {
                 target: Target::Boss,
                 name: "Elegy".into()
@@ -449,6 +462,125 @@ fn documented_a_wipe_resets_hp_phases_and_boss_auras() {
         ]
     );
     assert_eq!(parser.state().phase, 1);
+}
+
+#[test]
+fn documented_hp_alone_in_mtls_is_a_change_mid_fight() {
+    let mut parser = Parser::new(FightConfig {
+        boss: None,
+        boss_max_hp: Some(22_222_222),
+        phase_starts: vec![15_555_555, 4_444_444],
+    });
+    feed_in(&mut parser, 0.0, &boss_hp(22_222_222));
+    feed_in(&mut parser, 50.0, &boss_hp(4_300_000));
+    assert_eq!(parser.state().phase, 3);
+    feed_in(
+        &mut parser,
+        50.5,
+        &aura("aura+", "m:1", "m:1", "Elegy", Some(8)),
+    );
+    // Darkon's second bar: the fight goes on in the same phase.
+    let events = feed_in(
+        &mut parser,
+        51.0,
+        &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":19999999}}"#),
+    );
+    assert_eq!(
+        events,
+        [Event::BossHp {
+            hp: 19_999_999,
+            max_hp: 22_222_222
+        }]
+    );
+    assert_eq!(parser.state().phase, 3);
+    assert!(parser.state().boss_auras.contains_key("Elegy"));
+}
+
+#[test]
+fn documented_a_monsters_move_is_one_event_for_all_it_hits() {
+    let mut parser = Parser::new(FightConfig::default());
+    learn_party(&mut parser);
+    feed_in(&mut parser, 0.0, &boss_hp(1_000_000));
+    let events = feed_in(
+        &mut parser,
+        2.0,
+        &ct(concat!(
+            r#""anims":[{"animStr":"Attack2","cInf":"m:1","tInf":"p:271281","msg":"Behold!"},"#,
+            r#"{"animStr":"Attack2","cInf":"m:1","tInf":"p:271340","msg":"Behold!"},"#,
+            r#"{"animStr":"Fall","cInf":"p:271281","tInf":"m:1"}]"#
+        )),
+    );
+    let [Event::Action { monster, anim, on }, rest @ ..] = events.as_slice() else {
+        panic!("expected a move first: {events:?}");
+    };
+    assert_eq!((monster.as_str(), anim.as_str()), ("1", "Attack2"));
+    assert_eq!(on.len(), 2);
+    // The line comes once, whoever it was sent with.
+    let lines = rest
+        .iter()
+        .filter(|e| matches!(e, Event::Line { text } if text == "Behold!"))
+        .count();
+    assert_eq!(lines, 1);
+}
+
+#[test]
+fn documented_classes_come_from_user_data_and_class_changes() {
+    let mut parser = Parser::new(FightConfig::default());
+    learn_party(&mut parser);
+    let change = |class: &str| {
+        xt(&format!(
+            r#"{{"cmd":"updateClass","uid":271281,"sClassName":"{class}"}}"#
+        ))
+    };
+    // Before the fight it's known but isn't an event yet.
+    assert!(feed_in(&mut parser, 0.0, &change("Legion Revenant")).is_empty());
+    feed_in(&mut parser, 1.0, &boss_hp(1000));
+    let events = feed_in(&mut parser, 2.0, &change("Lord of Order"));
+    let [Event::Class { player, class }] = events.as_slice() else {
+        panic!("expected a class change: {events:?}");
+    };
+    assert_eq!(class, "Lord of Order");
+    assert_eq!(parser.state().classes[player], "Lord of Order");
+    // It goes with the player to the next map.
+    let next = parser.for_next_map(FightConfig::default());
+    assert_eq!(next.state().classes[player], "Lord of Order");
+}
+
+#[test]
+fn documented_a_taunt_on_another_monster_and_the_rooms_zone() {
+    let mut parser = Parser::new(FightConfig::default());
+    learn_party(&mut parser);
+    feed_in(
+        &mut parser,
+        0.0,
+        &ct(r#""m":{"1":{"intHP":7500000},"2":{"intHP":400}}"#),
+    );
+    let events = feed_in(
+        &mut parser,
+        1.0,
+        &aura("aura+", "m:2", "p:271281", "Focus", Some(6)),
+    );
+    let [
+        Event::MonsterTaunt {
+            monster, duration, ..
+        },
+    ] = events.as_slice()
+    else {
+        panic!("expected a taunt on monster 2: {events:?}");
+    };
+    assert_eq!(monster, "2");
+    assert_eq!(*duration, Some(6.0));
+    let zone = |z: &str| xt(&format!(r#"{{"cmd":"event","args":{{"zoneSet":"{z}"}}}}"#));
+    assert_eq!(
+        feed_in(&mut parser, 2.0, &zone("A")),
+        [Event::Zone { zone: "A".into() }]
+    );
+    assert_eq!(
+        feed_in(&mut parser, 5.0, &zone("")),
+        [Event::Zone {
+            zone: String::new()
+        }]
+    );
 }
 
 #[test]
@@ -824,6 +956,7 @@ fn a_saved_probe_log_replays_through_the_parser() {
                 hp: 1_000_000,
                 max_hp: 1_000_000
             },
+            Event::Pressed { key: 2 },
             Event::Death {
                 player: "player1".into()
             },

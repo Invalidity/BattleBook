@@ -323,10 +323,10 @@ ultras:
         status: confirmed
         sources: [wiki-speaker, nandixer-speaker, sheet]
       - kind: ability
-        text: "Zone also heals Speaker; LR's Decay stops the heal."
-        status: unconfirmed
-        sources: [wiki-speaker]
-        note: "Open question: the wiki puts the heal on Power Split, about 2s before the zone lands. Whether Decay has to land before then is untested; a probe capture of a run could settle it."
+        text: "Zone also heals Speaker, about 1.6s after 'All stand equal'. LR's Decay (skill 2, 2s long) stops the heal if it's on him then, so press it right after the line."
+        status: confirmed
+        sources: [wiki-speaker, aqwhub-speaker, nandixer-speaker, maintainer]
+        note: "The guides say to press it when the zone shows; the timing is from the maintainer's recording. With Decay on him he healed 0 in 5 of 7 zones, and about 280K and 370K in the other two."
       - kind: ability
         text: "Taking a zone gives Sanctity for 45s, which clears auto-attack stacks. A second zone while it's up kills, as does a zone while carrying Truth's debuff (18s) or Listen's stun (6s)."
         status: unconfirmed
@@ -507,10 +507,10 @@ ultras:
         status: confirmed
         sources: [aqwhub-astravia, sheet]
       - kind: tip
-        text: "LoO holds skill 5 until Darkon is at about 4.5M HP, then uses it on cooldown."
-        status: unconfirmed
-        sources: [sheet]
-        note: "4.5M is about 20% of his HP, the Aria trigger. That link is our reading."
+        text: "LoO holds skill 5 through Recitative and uses it at 4.5M to 4.4M HP: its damage reduction blunts the hit that comes as Aria starts."
+        status: confirmed
+        sources: [sheet, maintainer]
+        note: "It lasts 4s and has to be up at 4,444,444 HP. A fast team drops through 4.5M in well under a second, so press about 2s before."
       - kind: timer
         text: "You have about 72 seconds to push him to 70%. After that he starts one-shotting players."
         status: confirmed
@@ -568,10 +568,10 @@ ultras:
         status: confirmed
         sources: [wiki-dage, aqwg, aqwhub-dage, solaris-dage]
       - kind: ability
-        text: "Zone Strike: every 15s a circle on the left or right lights up and you have about 3s to stand in it. Inside it you take only a fifth of the hit."
+        text: "Zone Strike: about every 18s a circle on the left or right lights up and you have about 3s to stand in it. Inside it you take only a fifth of the hit."
         status: confirmed
         sources: [wiki-dage, aqwg, aqwhub-dage, solaris-dage]
-        note: "The 20% figure is the wiki's; the others only say to move."
+        note: "The 20% figure is the wiki's; the others only say to move. The guides say every 15s; 13 strikes in the maintainer's recordings came 18s apart, the first about 14s in."
       - kind: timer
         text: "Every 60s he spends 10s summoning Legion Mages, then casts Energy Blast. Each player it hits lowers his defense by 30% for 20s."
         status: confirmed
@@ -584,6 +584,11 @@ ultras:
         text: "CaV loop-taunts Dage (its Cycle, skill 3, with a Scroll of Enrage)."
         status: confirmed
         sources: [solaris-dage, aqwhub-dage]
+      - kind: taunt
+        text: "Advanced, Flux: CaV holds him with skill 3 alone, pressed on the plain attack right after each Noxious Decay. No scrolls, so slot 6 is free for a potion."
+        status: inference
+        sources: []
+        note: "A community technique, origin unknown. It fits Dage's recorded turn order, but no recording shows it played."
       - kind: tip
         text: "CaV skips skill 4, a heal over time, unless it runs Dauntless."
         status: confirmed

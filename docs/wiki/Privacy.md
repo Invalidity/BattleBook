@@ -3,9 +3,10 @@
 ## Today
 
 The app makes no network requests. It shows the Ultra data built into it, or
-a file you choose. Your theme, your Resets ticks and your Ledger goals and
-counts are saved in small files on your PC, `app.json`, `resets.json` and
-`ledger.json` in `%APPDATA%\BattleBook` (`~/.config/battlebook` on Linux).
+a file you choose. Your theme, your Resets ticks, your Ledger goals and
+counts, and your team's plan for the Ultra Helper with the names you type
+there are saved in small files on your PC, `app.json`, `resets.json`,
+`ledger.json` and `helper.json` in `%APPDATA%\BattleBook` (`~/.config/battlebook` on Linux).
 It has no accounts, collects nothing and sends no
 telemetry or crash reports.
 

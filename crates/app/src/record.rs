@@ -4,6 +4,7 @@
 //! Read-only: nothing is sent, changed or blocked.
 
 use crate::live_feed::{LiveSource, ParsedFeed};
+use crate::plan::PlanPanel;
 use crate::widgets::{self, OverlayController, settings::OverlaySettings};
 use battlebook_core::UltraBook;
 use battlebook_core::board::FightBoard;
@@ -45,6 +46,8 @@ pub struct RecordPanel {
     docked: bool,
     hide_ui: bool,
     two_lines: bool,
+    /// The Ultra Helper's block under the panel.
+    plan: Entity<PlanPanel>,
     status: SharedString,
     saved: Option<Saved>,
     _ticker: Task<()>,
@@ -58,6 +61,8 @@ impl RecordPanel {
                 "Names to swap for player1, player2 in the saved log, separated by commas",
             )
         });
+        let plan_path = crate::helper_settings::default_path().ok();
+        let plan = cx.new(|cx| PlanPanel::new(&book, plan_path, window, cx));
         let capture = Capture::load();
         let status = match &capture {
             Ok(c) => format!("Ready. Capture driver: {}", c.version()),
@@ -101,6 +106,7 @@ impl RecordPanel {
             docked: start.docked,
             hide_ui: start.aqw_hide_ui,
             two_lines: start.party_two_lines,
+            plan,
             status: status.into(),
             saved: None,
             _ticker: ticker,
@@ -206,7 +212,8 @@ impl RecordPanel {
                 return;
             }
         };
-        let feed = ParsedFeed::live(self.source.clone(), self.book.clone());
+        let feed = ParsedFeed::live(self.source.clone(), self.book.clone())
+            .with_plan(self.plan.read(cx).plan());
         let opening = widgets::open(FightBoard::untitled(""), feed, 1.0, settings, path, cx);
         self.overlay = true;
         cx.spawn(async move |this, cx| {
@@ -295,7 +302,7 @@ impl Render for RecordPanel {
             Some(r) => (r.status(), r.problems()),
             None => (Vec::new(), Vec::new()),
         };
-        v_flex()
+        let live = v_flex()
             .gap_1()
             .mx_2()
             .my_1()
@@ -388,6 +395,12 @@ impl Render for RecordPanel {
                 problems
                     .into_iter()
                     .map(|p| div().text_xs().text_color(danger).child(p)),
-            )
+            );
+        div()
+            .id("live-mode")
+            .size_full()
+            .overflow_y_scroll()
+            .child(live)
+            .child(self.plan.clone())
     }
 }

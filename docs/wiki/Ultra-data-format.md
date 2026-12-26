@@ -132,3 +132,38 @@ taunt order and class tricks depend on the team and come from the player's
 own notes. `cargo test -p battlebook-core` checks that every boss has a
 card, every segment fits its track, and every tip names a mechanic on the
 card.
+
+## Ultra Helper
+
+`data/ultra_helper.yaml` holds what the [Ultra Helper](Ultra-helper.md) needs
+for a boss: his moves, the steps a team shares out and the cues for one class.
+Each boss names its card in `ultras.yaml` by `id`.
+
+Every AQW boss recorded so far makes one move about every 2 seconds: the first
+one on his list that's off cooldown, or a plain attack. So the file holds
+cooldowns, not a script, and the order follows from them.
+
+| Field | Means |
+| --- | --- |
+| `from` | Which recordings the moves were read from |
+| `party_side` | `right` moves the party list when the boss stands on the left |
+| `actors` | The monsters with an order: `id`, `monsters` (their numbers in the room), `turn` (seconds a plain attack takes) and `filler` (the plain attack; `silent` when the messages mostly leave it out) |
+| `moves` | Highest priority first: `id`, `name` (`names` when each phase has its own), `code` (one letter), `anims` (what starts it), `lands_anims` (what ends it), `line` (part of what he says), `first`, `every`, `takes` and `lands` in seconds, `holds` (other moves it holds back) and `est` (seen once or worked out). A move has either `first` and `every`, or `at_hp` (HP marks) or `on_phase` |
+| `chart`, `chart_loop` | The steps on the Live Mode page, and the one the plan goes back to after its last |
+| `cues` | `keys` (each class with its key), `what` and `why` in a few words, one moment, `status`, `sources` and `note` |
+
+A cue's moment is one of three:
+
+- `after_line`: `text` in a line, for so many seconds (`for`). `aura` is the
+  aura on the boss that shows it's done, and `move` the move he says it with,
+  for a heads-up.
+- `at_hp`: a mark (`hp`), where the heads-up starts (`warn_from`), how many
+  seconds early it comes when his HP falls fast (`lead`, counted to
+  `after_mark` when that's another mark), and how long it stays (`until`).
+- `before_move`: a `move`, how many seconds before it lands (`from`), and the
+  `aura` that has to be up then.
+
+`avoid: true` turns a cue into "don't press". `needs_key` is a key that has to
+be pressed again before this one works. Cues follow the card lines' rules: a
+`confirmed` one cites at least two sources, and one that rests on a single
+guide's or sheet's word doesn't go in.
