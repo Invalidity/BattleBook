@@ -1,7 +1,8 @@
 //! The item data file and the goal plans the Ledger page draws.
 
 use battlebook_core::items::{
-    ITEM_LICENSE, ITEM_SCHEMA, Item, ItemBook, ItemFileError, Need, PageCredit, QuestWay, wiki_url,
+    ITEM_LICENSE, ITEM_SCHEMA, Item, ItemBook, ItemFileError, Merge, Need, PageCredit, QuestWay,
+    wiki_url,
 };
 use battlebook_core::ledger::{LedgerLayout, LedgerState, Plan, Row, Shown, WayKind, ways};
 
@@ -10,6 +11,10 @@ fn need(item: &str, qty: u32) -> Need {
         item: item.into(),
         qty,
     }
+}
+
+fn merge(gives: u32, needs: Vec<Need>) -> Merge {
+    Merge { gives, needs }
 }
 
 fn item(name: &str) -> Item {
@@ -39,11 +44,14 @@ fn book() -> ItemBook {
     let mut items = std::collections::BTreeMap::new();
     let mut sword = item("Sword");
     sword.merges = vec![
-        vec![need("blade", 1), need("aura", 800), need("heart", 1)],
-        vec![need("twin-swords", 1)],
+        merge(
+            1,
+            vec![need("blade", 1), need("aura", 800), need("heart", 1)],
+        ),
+        merge(1, vec![need("twin-swords", 1)]),
     ];
     let mut blade = item("Blade");
-    blade.merges = vec![vec![need("aura", 100)]];
+    blade.merges = vec![merge(1, vec![need("aura", 100)])];
     let mut aura = item("Aura");
     aura.quests = vec![
         QuestWay {
@@ -60,7 +68,7 @@ fn book() -> ItemBook {
     let mut heart = item("Heart");
     heart.drops = vec!["Big Boss".into()];
     let mut twins = item("Twin Swords");
-    twins.merges = vec![vec![need("sword", 1), need("heart", 2)]];
+    twins.merges = vec![merge(1, vec![need("sword", 1), need("heart", 2)])];
     for (key, it) in [
         ("sword", sword),
         ("blade", blade),
@@ -213,6 +221,39 @@ fn handing_in_moves_the_counts() {
 }
 
 #[test]
+fn a_merge_can_give_several() {
+    let mut book = book();
+    book.items.get_mut("blade").unwrap().merges[0].gives = 10;
+    book.items.get_mut("sword").unwrap().merges[0].needs[0].qty = 40;
+    assert_eq!(ItemBook::from_json(&book.to_json()).unwrap(), book);
+
+    let mut state = LedgerState::default();
+    state.set_have("aura", 100);
+    let p = Plan::build(&book, &state, "sword").unwrap();
+    let blade = row(&p, "sword", "blade");
+    assert!(blade.ready);
+    assert_eq!(blade.percent(), 25, "one merge gives 10 of the 40");
+    assert!(state.hand_in(&book, "blade"));
+    assert_eq!((state.have("blade"), state.have("aura")), (10, 0));
+}
+
+#[test]
+fn the_default_is_a_way_with_something_to_track() {
+    let mut heart = item("Heart");
+    heart.quests = vec![
+        quest("Not Crawled", (1, 1), vec![]),
+        quest("Crawled", (1, 1), vec![need("essence-a", 1)]),
+    ];
+    heart.drops = vec!["Big Boss".into()];
+    let state = LedgerState::default();
+    assert_eq!(state.way("heart", &heart).unwrap().label, "Crawled");
+    heart.quests.pop();
+    assert_eq!(state.way("heart", &heart).unwrap().kind, WayKind::Drop);
+    heart.drops.clear();
+    assert_eq!(state.way("heart", &heart).unwrap().label, "Not Crawled");
+}
+
+#[test]
 fn a_finished_goal_is_all_done() {
     let mut state = LedgerState::default();
     state.set_have("sword", 1);
@@ -280,15 +321,19 @@ fn a_data_file_without_its_credit_or_with_holes_is_refused() {
         ItemFileError::License
     ));
     assert!(matches!(
-        refuse(&|b| b.schema = 2),
-        ItemFileError::Schema(2)
+        refuse(&|b| b.schema = 1),
+        ItemFileError::Schema(1)
     ));
     assert!(matches!(
         refuse(&|b| drop(b.items.remove("heart"))),
         ItemFileError::UnknownItem(_, k) if k == "heart"
     ));
     assert!(matches!(
-        refuse(&|b| b.items.get_mut("blade").unwrap().merges[0][0].qty = 0),
+        refuse(&|b| b.items.get_mut("blade").unwrap().merges[0].needs[0].qty = 0),
+        ItemFileError::ZeroCount(_)
+    ));
+    assert!(matches!(
+        refuse(&|b| b.items.get_mut("blade").unwrap().merges[0].gives = 0),
         ItemFileError::ZeroCount(_)
     ));
     // A newer layout says so, whatever else is in it.

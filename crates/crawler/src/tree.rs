@@ -9,8 +9,7 @@ use std::fmt::Write;
 
 use rusqlite::{OptionalExtension, params};
 
-use crate::crawl::same_quest;
-use crate::store::{LooseNeed, Store};
+use crate::store::{LooseNeed, QuestRow, Store};
 
 /// One thing in the tree.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,8 +22,8 @@ pub enum Node {
         crawled: bool,
         how: Vec<Node>,
     },
-    /// One way to merge the item, from these materials.
-    Merge { materials: Vec<Node> },
+    /// One way to merge the item, from these materials, and how many it gives.
+    Merge { gives: u32, materials: Vec<Node> },
     /// A quest that rewards the item, with what it asks for.
     Quest {
         page: String,
@@ -107,11 +106,11 @@ fn item(
         for (recipe, l) in store.loose_needs(slug, "recipe")? {
             merges.entry(recipe).or_default().push(loose(l));
         }
-        how.extend(
-            merges
-                .into_values()
-                .map(|materials| Node::Merge { materials }),
-        );
+        let gives = store.recipe_gives(slug)?;
+        how.extend(merges.into_iter().map(|(recipe, materials)| Node::Merge {
+            gives: gives.get(&recipe).copied().unwrap_or(1),
+            materials,
+        }));
 
         let mut st = conn
             .prepare("SELECT quest_page, quest FROM item_quests WHERE page = ?1 ORDER BY rowid")?;
@@ -119,7 +118,7 @@ fn item(
             .query_map([slug], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<Result<_, _>>()?;
         for (page, quest) in quests {
-            how.extend(quest_nodes(store, &page, &quest, depth, path)?);
+            how.extend(quest_nodes(store, slug, &page, &quest, depth, path)?);
         }
 
         let mut st = conn.prepare(
@@ -153,26 +152,14 @@ fn loose(l: LooseNeed) -> Node {
 
 fn quest_nodes(
     store: &Store,
+    wanted: &str,
     page: &str,
     quest: &str,
     depth: u32,
     path: &mut HashSet<String>,
 ) -> rusqlite::Result<Vec<Node>> {
     let conn = store.conn();
-    let mut st =
-        conn.prepare("SELECT idx, name, requirements FROM quests WHERE page = ?1 ORDER BY idx")?;
-    let found: Vec<(i64, String, Option<String>)> = st
-        .query_map([page], |r| {
-            Ok((
-                r.get::<_, i64>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, Option<String>>(2)?,
-            ))
-        })?
-        .collect::<Result<Vec<_>, _>>()?
-        .into_iter()
-        .filter(|(_, name, _)| same_quest(name, quest))
-        .collect();
+    let found = store.quests_meant(page, quest, wanted)?;
     if found.is_empty() {
         return Ok(vec![Node::Quest {
             page: page.to_string(),
@@ -183,7 +170,12 @@ fn quest_nodes(
     }
     let extras = store.loose_needs(page, "quest")?;
     let mut out = Vec::new();
-    for (idx, name, requirements) in found {
+    for QuestRow {
+        idx,
+        name,
+        requirements,
+    } in found
+    {
         let mut st = conn.prepare(
             "SELECT item, item_name, qty FROM quest_items WHERE page = ?1 AND idx = ?2 AND role = 'required' ORDER BY rowid",
         )?;
@@ -237,16 +229,17 @@ fn render_into(node: &Node, indent: usize, out: &mut String) {
                 .filter(|n| matches!(n, Node::Merge { .. }))
                 .count();
             for child in how {
-                if let Node::Merge { materials } = child {
-                    let _ = writeln!(
-                        out,
-                        "{pad}  {}",
-                        if merges > 1 {
-                            "merge (one way):"
-                        } else {
-                            "merge:"
-                        }
-                    );
+                if let Node::Merge { gives, materials } = child {
+                    let what = if merges > 1 {
+                        "merge (one way)"
+                    } else {
+                        "merge"
+                    };
+                    let gives = match gives {
+                        1 => String::new(),
+                        n => format!(", gives {n}"),
+                    };
+                    let _ = writeln!(out, "{pad}  {what}{gives}:");
                     for m in materials {
                         render_into(m, indent + 2, out);
                     }
@@ -287,7 +280,7 @@ fn render_into(node: &Node, indent: usize, out: &mut String) {
             let qty = qty.map(|q| format!(" x{q}")).unwrap_or_default();
             let _ = writeln!(out, "{pad}{name}{qty}  (see above)");
         }
-        Node::Merge { materials } => {
+        Node::Merge { materials, .. } => {
             for m in materials {
                 render_into(m, indent, out);
             }

@@ -81,13 +81,15 @@ cargo run --release -p battlebook-crawler -- export
 the quests that reward it, the monsters that drop it and where it is. It
 first reads the stored pages again with the current parser, so a parser fix
 needs no new crawl, and it asks the wiki for nothing. It ends by listing any
-needed item whose page isn't in the database; `refresh` and then `crawl` fetch
-those.
+needed item or quest page that isn't in the database; `refresh` and then
+`crawl` fetch those.
 
-Counts are per merge or per quest turn-in, as the wiki lists them. A quest
-also has how many of the item one turn-in gives (`gives_min` to `gives_max`),
-and `random` when it doesn't give it every time. The layout is in
-`crates/core/src/items.rs`.
+Counts are per merge or per quest turn-in, as the wiki lists them. A merge has
+how many it gives when that's more than one (`gives`). A quest has how many one
+turn-in gives (`gives_min` to `gives_max`), and `random` when it doesn't give
+the item every time. The layout is in `crates/core/src/items.rs`. Its number
+(`schema`) goes up when the layout changes, and the app only reads files with
+its own number, so a new app version can need a new export.
 
 The file has no page text. It holds the license, the notice, and the address
 and editors of every page it came from, and the app refuses a file without

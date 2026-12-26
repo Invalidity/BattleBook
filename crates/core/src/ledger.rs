@@ -66,7 +66,7 @@ pub struct Way<'a> {
 /// Every way to get an item: merges, then quests, then drops, then buying.
 pub fn ways(item: &Item) -> Vec<Way<'_>> {
     let mut out = Vec::new();
-    for (i, needs) in item.merges.iter().enumerate() {
+    for (i, merge) in item.merges.iter().enumerate() {
         out.push(Way {
             id: format!("merge:{i}"),
             kind: WayKind::Merge,
@@ -75,8 +75,8 @@ pub fn ways(item: &Item) -> Vec<Way<'_>> {
             } else {
                 "Merge".into()
             },
-            needs,
-            gives: (1, 1),
+            needs: &merge.needs,
+            gives: (merge.gives, merge.gives),
             random: false,
             requirements: None,
         });
@@ -120,13 +120,21 @@ pub fn ways(item: &Item) -> Vec<Way<'_>> {
 
 /// The way used until the player picks one: a merge if there is one, else
 /// the quest with the fewest strings attached, else a drop, else buying.
+/// A merge or quest whose materials aren't in the data comes after all of
+/// those, since it would leave the goal with nothing to track.
 fn default_way(ways: &[Way<'_>]) -> usize {
+    let unread =
+        |w: &Way<'_>| w.needs.is_empty() && matches!(w.kind, WayKind::Merge | WayKind::Quest);
     let strings = |w: &Way<'_>| {
         let owns_item = w.requirements.is_some_and(|r| r.contains("inventory"));
         let daily = w.label.contains("(Daily)") || w.label.contains("(Weekly)");
-        (w.random, owns_item, daily)
+        (unread(w), w.random, owns_item, daily)
     };
-    let first = ways.first().map(|w| w.kind);
+    let first = ways
+        .iter()
+        .find(|w| !unread(w))
+        .or(ways.first())
+        .map(|w| w.kind);
     (0..ways.len())
         .filter(|&i| Some(ways[i].kind) == first)
         .min_by_key(|&i| (strings(&ways[i]), i))

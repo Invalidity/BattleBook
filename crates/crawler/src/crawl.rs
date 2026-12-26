@@ -164,8 +164,20 @@ fn follow(store: &mut Store, job: &Job, parsed: &Parsed, opts: &Options) -> rusq
             // Only the quests an item asked for, unless the page itself was
             // a seed or request.
             let wanted = store.wanted_quests(&job.slug)?;
+            // A name that no quest here has: the item page only named this
+            // page, so it's the quests that reward the item.
+            let mut items: Vec<String> = Vec::new();
+            for w in &wanted {
+                if !quests.iter().any(|q| same_quest(w, &q.name)) {
+                    items.extend(store.items_from_quest(&job.slug, w)?);
+                }
+            }
             for q in quests {
-                if job.depth == 0 || wanted.iter().any(|w| same_quest(w, &q.name)) {
+                let rewards = || {
+                    let mut given = q.rewards.iter().chain(&q.random);
+                    given.any(|l| items.iter().any(|i| i == l.slug.as_str()))
+                };
+                if job.depth == 0 || wanted.iter().any(|w| same_quest(w, &q.name)) || rewards() {
                     next.extend(q.required.iter().map(|l| l.slug.clone()));
                 }
             }

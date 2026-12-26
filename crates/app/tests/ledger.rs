@@ -14,19 +14,19 @@ use battlebook_core::{TimingBook, UltraBook};
 use gpui_kit::{Entity, TestAppContext, WindowHandle};
 
 const ITEMS: &str = r##"{
-  "schema": 1,
+  "schema": 2,
   "license": "CC BY-SA 3.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
   "source": "test",
   "notice": "made-up test data",
   "exported_at": 100,
-  "goals": ["sword", "aura", "armor"],
+  "goals": ["sword", "aura", "armor", "essence"],
   "items": {
     "sword": {"name": "Test Sword", "fetched_at": 100, "type": "Sword", "ac": true,
       "places": [{"name": "Sword Shop", "map": "Test Town"}],
-      "merges": [[{"item": "blade", "qty": 1}, {"item": "aura", "qty": 800}, {"item": "heart", "qty": 1}],
-                 [{"item": "heart", "qty": 9}]]},
-    "blade": {"name": "Test Blade", "fetched_at": 100, "merges": [[{"item": "aura", "qty": 100}]]},
+      "merges": [{"needs": [{"item": "blade", "qty": 1}, {"item": "aura", "qty": 800}, {"item": "heart", "qty": 1}]},
+                 {"needs": [{"item": "heart", "qty": 9}]}]},
+    "blade": {"name": "Test Blade", "fetched_at": 100, "merges": [{"needs": [{"item": "aura", "qty": 100}]}]},
     "aura": {"name": "Test Aura", "fetched_at": 100, "quests": [
       {"page": "test-quests", "name": "Gather", "requirements": "Must be Level 50.",
        "gives_min": 5, "gives_max": 7,
@@ -35,9 +35,9 @@ const ITEMS: &str = r##"{
     "essence": {"name": "Test Essence", "price": "5,000 Gold", "fetched_at": 100},
     "test-quests#rune": {"name": "Test Rune", "drops": ["Imp"]},
     "unread": {"name": "Unread Plate"},
-    "armor": {"name": "Test Armor", "fetched_at": 100, "merges": [[
+    "armor": {"name": "Test Armor", "fetched_at": 100, "merges": [{"needs": [
       {"item": "blade", "qty": 1}, {"item": "aura", "qty": 1}, {"item": "heart", "qty": 1},
-      {"item": "essence", "qty": 1}, {"item": "test-quests#rune", "qty": 1}, {"item": "unread", "qty": 1}]]}
+      {"item": "essence", "qty": 1}, {"item": "test-quests#rune", "qty": 1}, {"item": "unread", "qty": 1}]}]}
   },
   "credits": [{"title": "Test Aura", "url": "https://aqwwiki.wikidot.com/aura", "editors": "Thanks to Tester"}]
 }"##;
@@ -143,6 +143,8 @@ fn the_app_opens_without_item_data_and_finds_it_later(cx: &mut TestAppContext) {
         assert!(matches!(l.data(), ItemData::Loaded(_)));
         assert_eq!(l.suggestions(""), ["sword", "aura", "armor"]);
         assert_eq!(l.suggestions("test a"), ["aura", "armor"]);
+        // The essence is in the crawl's list, but it's only sold in a shop.
+        assert_eq!(l.suggestions("essence"), ["essence"]);
         assert!(
             l.suggestions("unread").is_empty(),
             "an item without a page is no goal"

@@ -406,7 +406,8 @@ impl LedgerView {
     }
 
     /// The goals the picker offers: the crawl's own list until something is
-    /// typed, then every item whose name has it.
+    /// typed, then every item whose name has it. The list leaves out items
+    /// that are only sold in a shop, since they have nothing to farm.
     pub fn suggestions(&self, typed: &str) -> Vec<&str> {
         let Some(book) = self.data.book() else {
             return Vec::new();
@@ -418,6 +419,7 @@ impl LedgerView {
                 .goals
                 .iter()
                 .map(String::as_str)
+                .filter(|key| book.item(key).is_some_and(Item::is_farmed))
                 .filter(fresh)
                 .collect();
         }
@@ -500,14 +502,14 @@ fn place_line(item: &Item) -> Option<String> {
 
 /// One line on how an item is obtained.
 fn way_line(way: &Way<'_>) -> String {
+    let gives = match way.gives {
+        (1, 1) => String::new(),
+        (a, b) if a == b => format!(", gives {}", count(a)),
+        (a, b) => format!(", gives {} to {}", count(a), count(b)),
+    };
     match way.kind {
-        WayKind::Merge => "Merge".into(),
+        WayKind::Merge => format!("{}{gives}", way.label),
         WayKind::Quest => {
-            let gives = match way.gives {
-                (1, 1) => String::new(),
-                (a, b) if a == b => format!(", gives {}", count(a)),
-                (a, b) => format!(", gives {} to {}", count(a), count(b)),
-            };
             let luck = if way.random { ", not every time" } else { "" };
             format!("Quest: {}{gives}{luck}", way.label)
         }
@@ -1467,8 +1469,18 @@ impl LedgerView {
         v_flex()
             .gap_1p5()
             .child(section_label("Where to get it", p))
+            .when(!all.is_empty() && !item.is_farmed(), |el| {
+                el.child(
+                    div()
+                        .text_xs()
+                        .text_color(rgb(p.muted))
+                        .child("Sold in a shop. The wiki lists nothing to farm for it."),
+                )
+            })
             .when(all.is_empty(), |el| {
-                el.child(if item.fetched_at.is_some() {
+                el.child(if row.item == "#gold" {
+                    "Gold comes from quests, monsters and selling items."
+                } else if item.fetched_at.is_some() {
                     "The wiki page doesn't list a way we can read."
                 } else {
                     "Its wiki page isn't in the item data."
@@ -1477,11 +1489,7 @@ impl LedgerView {
             .children(all.iter().enumerate().map(|(n, way)| {
                 let on = used.as_ref().is_some_and(|u| u.id == way.id);
                 let (key, id) = (row.item.clone(), way.id.clone());
-                let line = if way.kind == WayKind::Merge && many {
-                    way.label.clone()
-                } else {
-                    way_line(way)
-                };
+                let line = way_line(way);
                 h_flex()
                     .id(("way", n))
                     .items_start()

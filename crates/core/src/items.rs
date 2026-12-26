@@ -16,8 +16,9 @@ use serde::{Deserialize, Serialize};
 /// The file name the exporter writes and the app looks for.
 pub const ITEM_FILE: &str = "aqw-items.json";
 
-/// The file layout this build reads and writes.
-pub const ITEM_SCHEMA: u32 = 1;
+/// The file layout this build reads and writes. 2 gave merges a count of
+/// what they give.
+pub const ITEM_SCHEMA: u32 = 2;
 
 /// The license any AQW Wiki data must carry.
 pub const ITEM_LICENSE: &str = "CC BY-SA 3.0";
@@ -62,15 +63,23 @@ pub struct Item {
     pub legend: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub places: Vec<Place>,
-    /// Each way to merge it, as its materials.
+    /// Each way to merge it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub merges: Vec<Vec<Need>>,
+    pub merges: Vec<Merge>,
     /// Quests that reward it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub quests: Vec<QuestWay>,
     /// Monsters that drop it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drops: Vec<String>,
+}
+
+impl Item {
+    /// Whether there is anything to farm for it: a merge, a quest or a
+    /// monster. Items sold in a shop and nothing more have nothing to track.
+    pub fn is_farmed(&self) -> bool {
+        !(self.merges.is_empty() && self.quests.is_empty() && self.drops.is_empty())
+    }
 }
 
 /// A map, or a shop and the map it's in.
@@ -88,6 +97,23 @@ pub struct Place {
 pub struct Need {
     pub item: String,
     pub qty: u32,
+}
+
+/// One way to merge an item: what it takes, and how many it gives.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Merge {
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub gives: u32,
+    pub needs: Vec<Need>,
+}
+
+fn one() -> u32 {
+    1
+}
+
+fn is_one(n: &u32) -> bool {
+    *n == 1
 }
 
 /// A quest that rewards an item. `needs` is what one turn-in takes, and
@@ -193,7 +219,7 @@ impl ItemBook {
             for need in item
                 .merges
                 .iter()
-                .flatten()
+                .flat_map(|m| &m.needs)
                 .chain(item.quests.iter().flat_map(|q| &q.needs))
             {
                 if !self.items.contains_key(&need.item) {
@@ -207,6 +233,7 @@ impl ItemBook {
                 .quests
                 .iter()
                 .any(|q| q.gives_min == 0 || q.gives_max < q.gives_min)
+                || item.merges.iter().any(|m| m.gives == 0)
             {
                 return Err(ItemFileError::ZeroCount(key.clone()));
             }

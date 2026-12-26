@@ -4,13 +4,15 @@
 //! what each item needs and the wiki's license and credit for every page
 //! behind it. See [`battlebook_core::items`] for the layout.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use battlebook_core::items::{ITEM_SCHEMA, Item, ItemBook, Need, PageCredit, Place, QuestWay};
+use battlebook_core::items::{
+    ITEM_SCHEMA, Item, ItemBook, Merge, Need, PageCredit, Place, QuestWay,
+};
 use rusqlite::params;
 
-use crate::crawl::same_quest;
-use crate::store::{LICENSE, LICENSE_URL, LooseNeed, NOTICE, SOURCE, Store};
+use crate::parse::is_price;
+use crate::store::{LICENSE, LICENSE_URL, LooseNeed, NOTICE, QuestRow, SOURCE, Store};
 
 /// Builds the file's contents. `now` is when it's written, in Unix seconds.
 pub fn build(store: &Store, now: i64) -> rusqlite::Result<ItemBook> {
@@ -28,7 +30,7 @@ pub fn build(store: &Store, now: i64) -> rusqlite::Result<ItemBook> {
             Item {
                 name: r.get(1)?,
                 item_type: r.get(2)?,
-                price: price.filter(|p| buyable(p)),
+                price: price.filter(|p| is_price(p)),
                 ac: r.get(4)?,
                 legend: r.get(5)?,
                 fetched_at: Some(r.get(6)?),
@@ -96,10 +98,25 @@ pub fn unread(book: &ItemBook) -> Vec<&str> {
         .collect()
 }
 
-/// Whether a price line is a price, and not "N/A (Dropped by ...)".
-fn buyable(price: &str) -> bool {
-    price.starts_with(|c: char| c.is_ascii_digit())
-        && (price.contains("Gold") || price.contains("AC"))
+/// Quest pages that items name and the crawl hasn't read, so what their
+/// quests take isn't known.
+pub fn unread_quests(store: &Store, book: &ItemBook) -> rusqlite::Result<Vec<String>> {
+    let mut st = store
+        .conn()
+        .prepare("SELECT 1 FROM pages WHERE slug = ?1")?;
+    let named: BTreeSet<&str> = book
+        .items
+        .values()
+        .flat_map(|i| &i.quests)
+        .map(|q| q.page.as_str())
+        .collect();
+    let mut out = Vec::new();
+    for page in named {
+        if !st.exists([page])? {
+            out.push(page.to_string());
+        }
+    }
+    Ok(out)
 }
 
 fn places(store: &Store, key: &str) -> rusqlite::Result<Vec<Place>> {
@@ -182,7 +199,7 @@ fn merges(
     store: &Store,
     key: &str,
     items: &mut BTreeMap<String, Item>,
-) -> rusqlite::Result<Vec<Vec<Need>>> {
+) -> rusqlite::Result<Vec<Merge>> {
     let mut st = store.conn().prepare(
         "SELECT recipe, material, material_name, qty FROM recipes WHERE page = ?1 ORDER BY recipe, rowid",
     )?;
@@ -198,7 +215,14 @@ fn merges(
         let need = loose(items, key, l);
         out.entry(recipe).or_default().push(need);
     }
-    Ok(out.into_values().collect())
+    let gives = store.recipe_gives(key)?;
+    Ok(out
+        .into_iter()
+        .map(|(recipe, needs)| Merge {
+            gives: gives.get(&recipe).copied().unwrap_or(1),
+            needs,
+        })
+        .collect())
 }
 
 fn quests(
@@ -214,12 +238,7 @@ fn quests(
         .collect::<Result<_, _>>()?;
     let mut out: Vec<QuestWay> = Vec::new();
     for (page, quest) in named {
-        let mut st = conn
-            .prepare("SELECT idx, name, requirements FROM quests WHERE page = ?1 ORDER BY idx")?;
-        let mut found: Vec<(i64, String, Option<String>)> = st
-            .query_map([&page], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
-            .collect::<Result<_, _>>()?;
-        found.retain(|(_, name, _)| same_quest(name, &quest));
+        let found = store.quests_meant(&page, &quest, key)?;
         if found.is_empty() {
             // The quest page isn't crawled, or doesn't list it by that name.
             out.push(QuestWay {
@@ -234,7 +253,12 @@ fn quests(
             continue;
         }
         let mut ways: Vec<(bool, QuestWay)> = Vec::new();
-        for (idx, name, requirements) in found {
+        for QuestRow {
+            idx,
+            name,
+            requirements,
+        } in found
+        {
             let gives = |role: &str| -> rusqlite::Result<Option<(u32, u32)>> {
                 conn.query_row(
                     "SELECT MIN(COALESCE(qty, 1)), MAX(COALESCE(qty, 1)) FROM quest_items \

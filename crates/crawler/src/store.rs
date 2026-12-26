@@ -6,8 +6,11 @@
 //! crawl stopped at any point picks up where it left off. The file is opened
 //! in exclusive mode, so two crawlers can't run against it at once.
 
+use std::collections::BTreeMap;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
+use crate::crawl::same_quest;
 use crate::parse::{self, Kind, Link, Loose, Page, Parsed};
 use crate::polite::Slug;
 
@@ -23,8 +26,9 @@ If you share this data or something built from it, keep this license and credit.
 No game art is included. AdventureQuest Worlds is a trademark of Artix Entertainment; \
 BattleBook is not affiliated with Artix Entertainment.";
 
-/// 2 added `loose_needs` and the `random` role in `quest_items`.
-const SCHEMA_VERSION: i64 = 2;
+/// 2 added `loose_needs` and the `random` role in `quest_items`; 3 added
+/// `recipe_gives`.
+const SCHEMA_VERSION: i64 = 3;
 
 /// Crawl priority. Lower comes first: the most-farmed items and everything
 /// they need, then niche items, then requests.
@@ -82,6 +86,14 @@ pub(crate) struct LooseNeed {
     pub name: String,
     pub qty: Option<u32>,
     pub monsters: Vec<String>,
+}
+
+/// A row of `quests`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct QuestRow {
+    pub idx: i64,
+    pub name: String,
+    pub requirements: Option<String>,
 }
 
 pub struct Store {
@@ -290,6 +302,7 @@ impl Store {
             "items",
             "item_locations",
             "recipes",
+            "recipe_gives",
             "item_quests",
             "item_drops",
             "quests",
@@ -344,6 +357,67 @@ impl Store {
             ))
         })?
         .collect()
+    }
+
+    /// How many each of an item's merges gives, for those that give more
+    /// than one.
+    pub(crate) fn recipe_gives(&self, page: &str) -> rusqlite::Result<BTreeMap<i64, u32>> {
+        self.conn
+            .prepare("SELECT recipe, qty FROM recipe_gives WHERE page = ?1")?
+            .query_map([page], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
+    }
+
+    /// The quests on a page that an item page means by `quest`: those with
+    /// that name. Some item pages only name the quest page, or name the quest
+    /// another way; then it's the ones that reward the item.
+    pub(crate) fn quests_meant(
+        &self,
+        page: &str,
+        quest: &str,
+        item: &str,
+    ) -> rusqlite::Result<Vec<QuestRow>> {
+        let mut st = self.conn.prepare(
+            "SELECT idx, name, requirements, EXISTS(SELECT 1 FROM quest_items i \
+             WHERE i.page = q.page AND i.idx = q.idx AND i.item = ?2 AND i.role IN ('reward', 'random')) \
+             FROM quests q WHERE page = ?1 ORDER BY idx",
+        )?;
+        let all: Vec<(QuestRow, bool)> = st
+            .query_map([page, item], |r| {
+                Ok((
+                    QuestRow {
+                        idx: r.get(0)?,
+                        name: r.get(1)?,
+                        requirements: r.get(2)?,
+                    },
+                    r.get(3)?,
+                ))
+            })?
+            .collect::<Result<_, _>>()?;
+        let named = all.iter().any(|(q, _)| same_quest(&q.name, quest));
+        Ok(all
+            .into_iter()
+            .filter(|(q, rewards)| {
+                if named {
+                    same_quest(&q.name, quest)
+                } else {
+                    *rewards
+                }
+            })
+            .map(|(q, _)| q)
+            .collect())
+    }
+
+    /// The items whose pages name this quest on this page.
+    pub(crate) fn items_from_quest(
+        &self,
+        page: &Slug,
+        quest: &str,
+    ) -> rusqlite::Result<Vec<String>> {
+        self.conn
+            .prepare("SELECT DISTINCT page FROM item_quests WHERE quest_page = ?1 AND quest = ?2")?
+            .query_map([page.as_str(), quest], |r| r.get(0))?
+            .collect()
     }
 
     pub fn queue_counts(&self) -> rusqlite::Result<Vec<QueueCount>> {
@@ -463,6 +537,12 @@ fn write_parsed(tx: &Transaction<'_>, page: &Page, parsed: &Parsed) -> rusqlite:
                         params![s, i as i64, slug, name, qty.unwrap_or(1)],
                     )?;
                 }
+            }
+            for (recipe, n) in &info.gives {
+                tx.execute(
+                    "INSERT INTO recipe_gives(page, recipe, qty) VALUES (?1, ?2, ?3)",
+                    params![s, *recipe as i64, n],
+                )?;
             }
             for (recipe, l) in &info.loose {
                 put_loose("recipe", *recipe, l)?;
@@ -591,6 +671,13 @@ CREATE TABLE IF NOT EXISTS recipes (
     material      TEXT NOT NULL,
     material_name TEXT NOT NULL,
     qty           INTEGER NOT NULL
+);
+-- How many a merge gives, for merges that give more than one.
+CREATE TABLE IF NOT EXISTS recipe_gives (
+    page   TEXT NOT NULL,
+    recipe INTEGER NOT NULL,
+    qty    INTEGER NOT NULL,
+    PRIMARY KEY (page, recipe)
 );
 CREATE TABLE IF NOT EXISTS item_quests (
     page       TEXT NOT NULL,

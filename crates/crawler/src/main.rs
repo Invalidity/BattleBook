@@ -267,6 +267,17 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     println!("  {key}");
                 }
             }
+            let quests = export::unread_quests(&store, &book).map_err(|e| e.to_string())?;
+            if !quests.is_empty() {
+                println!(
+                    "{} quest pages aren't in this database, so their quests show without what they take \
+                     (`refresh`, then `crawl`, reads them):",
+                    quests.len()
+                );
+                for page in quests {
+                    println!("  {page}");
+                }
+            }
             Ok(())
         }
         "refresh" => {

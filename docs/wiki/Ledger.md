@@ -20,14 +20,14 @@ not the whole wiki.
 ## Using it
 
 - **Add a goal** lists the most-farmed items. Type to search every item in
-  the file.
+  the file, including the ones that are only sold in a shop.
 - **Outline** shows a goal as a list you can fold. **Map** shows a card per
   part, for goals with up to 5 parts.
 - **Counts** are yours to type in; BattleBook doesn't read your inventory.
   What a part needs is per merge or per quest turn-in.
 - **Ready to turn in** (or to merge) shows when you have everything for one.
   Pressing "I turned it in" takes the materials off your counts and adds what
-  the quest gives, using the lowest number when it varies.
+  the quest or merge gives, using the lowest number when it varies.
 - **Where to get it** lists every way the wiki gives. When there are several,
   pick the one you're doing and the goal follows it.
 

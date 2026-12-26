@@ -753,6 +753,87 @@ fn a_quest_only_drop_reaches_the_tree_and_the_export() {
     assert_eq!(parchment.drops.len(), 2);
 }
 
+/// Two made-up pages in the wiki's layout: a gem whose page names only the
+/// quest page, and that quest page, with one quest that gives the gem.
+struct GemWiki(Vec<String>);
+
+impl Fetcher for GemWiki {
+    fn fetch(&mut self, slug: &Slug) -> Result<Fetched, FetchError> {
+        self.0.push(slug.to_string());
+        let quest = |needs: &str, gives: &str| {
+            format!(
+                "<div>\n<p><strong>Items Required:</strong></p>\n<ul>\n\
+                 <li><a href=\"/{needs}\">{needs}</a> x4</li>\n</ul>\n\
+                 <p><strong>Rewards:</strong></p>\n<ul>\n\
+                 <li><a href=\"/{gives}\">{gives}</a> x3</li>\n</ul>\n</div>\n"
+            )
+        };
+        let (title, body) = match slug.as_str() {
+            "gem" => (
+                "Gem",
+                "<p><strong>Price:</strong> N/A</p>\n<ul>\n\
+                 <li>Reward from the following quests:\n<ul>\n\
+                 <li><a href=\"/bo-s-quests\">Bo's Quests</a></li>\n\
+                 <li>'<a href=\"/unread-quests\">Far Away</a>'</li>\n</ul>\n</li>\n\
+                 <li>Merge the following to make 10 Gems:\n<ul>\n\
+                 <li><a href=\"/dust\">Dust</a> x50</li>\n</ul>\n</li>\n</ul>\n\
+                 <p><strong>Sellback:</strong> 0 AC</p>"
+                    .to_string(),
+            ),
+            "bo-s-quests" => (
+                "Bo's Quests",
+                format!(
+                    "<div class=\"yui-navset\">\n<ul class=\"yui-nav\">\n\
+                     <li><a><em>Shiny</em></a></li>\n<li><a><em>Other</em></a></li>\n</ul>\n\
+                     <div class=\"yui-content\">\n{}{}</div>\n</div>",
+                    quest("shard", "gem"),
+                    quest("twig", "hat")
+                ),
+            ),
+            _ => return Ok(Fetched::NotFound),
+        };
+        Ok(Fetched::Page(format!(
+            "<html><body><div id=\"page-title\">{title}</div>\
+             <div id=\"page-content\">{body}</div></body></html>"
+        )))
+    }
+}
+
+#[test]
+fn a_page_that_only_names_the_quest_page_gets_the_quests_that_give_it() {
+    let mut store = Store::open_in_memory().unwrap();
+    store.enqueue(&slug("gem"), Tier::Farmed, 0, None).unwrap();
+    let mut wiki = GemWiki(Vec::new());
+    crawl::run(
+        &mut store,
+        &mut wiki,
+        &opts(1000),
+        &|| 1_000_000,
+        &mut quiet,
+    )
+    .unwrap();
+    assert!(wiki.0.contains(&"shard".into()), "{:?}", wiki.0);
+    assert!(!wiki.0.contains(&"twig".into()), "that quest gives a hat");
+
+    let book = export::build(&store, 2_000_000).unwrap();
+    book.validate().unwrap();
+    let gem = book.item("gem").unwrap();
+    assert_eq!(gem.quests.len(), 2);
+    assert_eq!(gem.quests[0].name, "Shiny");
+    assert_eq!((gem.quests[0].gives_min, gem.quests[0].gives_max), (3, 3));
+    assert_eq!(gem.quests[0].needs[0].item, "shard");
+    assert!(gem.quests[1].needs.is_empty());
+    assert_eq!(
+        export::unread_quests(&store, &book).unwrap(),
+        ["unread-quests"]
+    );
+    assert_eq!((gem.merges[0].gives, gem.merges[0].needs[0].qty), (10, 50));
+
+    let text = tree::render(&tree::build(&store, "gem", 12).unwrap());
+    assert!(text.contains("merge, gives 10:"), "{text}");
+    assert!(text.contains("quest 'Shiny' (bo-s-quests)"), "{text}");
+}
+
 #[test]
 fn reparse_updates_rows_from_the_cache_and_leaves_the_queue_alone() {
     let mut store = seeded_store();
