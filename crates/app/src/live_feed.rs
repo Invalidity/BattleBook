@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex};
 /// doesn't open on minutes of town and loading.
 pub const LEAD_IN: f64 = 2.0;
 
-/// The recording a live feed reads. The Record session panel sets it on
+/// The recording a live feed reads. The Live Mode panel sets it on
 /// Start and clears it on Stop; the feed starts a fresh board each time it
 /// changes.
 #[derive(Clone, Default)]

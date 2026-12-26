@@ -25,8 +25,8 @@ with the AQW client.
 
 One Rust workspace: `crawler` (ureq + scraper + rusqlite), `core`, `app`
 (GPUI with GPUI Kit's components; egui/eframe is the fallback if GPUI's churn
-costs too much), and `live` (optional, a separate crate left out of the default
-build).
+costs too much), and `live` (a separate crate, left out of a default build from
+source and included in releases).
 
 ## Phases
 
@@ -41,15 +41,16 @@ build).
    char page import. Gate: a week of real farming with it.
 2. **Planning:** class readiness per Ultra comp, party planner, what's-new
    feed, a class rotation helper built on community data (see the
-   [class rotation format](Class-rotation-format.md)), and the overlay with its guided, drill and replay modes (see the
+   [class rotation format](Class-rotation-format.md)), and more overlay callouts (see the
    [overlay plan](Overlay-plan.md)). Gate: one other player uses it.
 3. **Optional live log:** only if a Wireshark check of your own session shows
    plain-text traffic, and only as a separate read-only module, off by
    default, with a ban-risk warning. Feeds the overlay. Dropped if the traffic
    is encrypted. The check itself is in the
    [live capture plan](Live-capture-plan.md). The traffic is plain text, so
-   this is now the app's `live` feature: the Record session panel and the
-   live feed to the overlay.
+   this is now the app's `live` feature: the Live Mode panel and the
+   live feed to the overlay. Release builds include it, and it reads only
+   between Start and Stop.
 
 ## Rules
 

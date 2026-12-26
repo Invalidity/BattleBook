@@ -13,7 +13,7 @@ name = "battlebook"
 path = "src/main.rs"
 
 [features]
-# Reads your own AQW traffic for the overlay and adds the Record session
+# Reads your own AQW traffic for the overlay and adds the Live Mode
 # panel. Off by default, so a default build never reads traffic.
 live = ["dep:battlebook-live"]
 
