@@ -290,6 +290,7 @@ impl Render for RecordPanel {
         };
         let running = self.recorder.is_some();
         let ready = self.capture.is_ok() && !running;
+        let status_color = if self.capture.is_ok() { accent } else { danger };
         let (lines, problems) = match &self.recorder {
             Some(r) => (r.status(), r.problems()),
             None => (Vec::new(), Vec::new()),
@@ -373,7 +374,7 @@ impl Render for RecordPanel {
                             .on_click(cx.listener(|this, on: &bool, _, cx| this.set_two_lines(*on, cx))),
                     ),
             )
-            .child(div().text_xs().text_color(accent).child(self.status.clone()))
+            .child(div().text_xs().text_color(status_color).child(self.status.clone()))
             .children(lines.into_iter().map(|l| div().text_xs().child(l)))
             .when_some(self.saved.as_ref(), |el, saved| {
                 el.child(

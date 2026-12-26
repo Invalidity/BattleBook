@@ -63,11 +63,12 @@ jobs:
         with:
           key: release
 
+      # The live feature adds Record session and the overlay.
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --all-features
 
       - name: Build
-        run: cargo build --release --locked -p battlebook --bin battlebook
+        run: cargo build --release --locked -p battlebook --bin battlebook --features live
 
       - name: Package
         id: package

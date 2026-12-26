@@ -24,6 +24,11 @@ is public with the repository. If you'd rather not trust a prebuilt binary,
 It opens as an ordinary window. Drag it by its top strip and close it with
 **Close**.
 
+Record session and the overlay also need [Npcap](https://npcap.com/), which is
+free for personal use. Without it the rest of the app works, and the Record
+session page says what's missing. Restart BattleBook after installing it. Read
+[Fair play](Fair-play.md) before you use them.
+
 ## Linux
 
 ```sh
@@ -33,6 +38,11 @@ tar -xzf BattleBook-<version>-linux-x86_64.tar.gz
 
 It needs a working Vulkan driver (Mesa's is fine) and X11 or Wayland. The
 build targets Ubuntu 22.04's libraries, so newer distributions work too.
+
+Record session and the overlay also need libpcap, and your user needs
+permission to capture network traffic. The overlay is made for Windows: on
+Linux it can't follow the game window, so its widgets stay on the primary
+display.
 
 ## Checking a download
 

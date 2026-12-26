@@ -6,19 +6,17 @@ The app makes no network requests. It shows the Ultra data built into it, or
 a file you choose. It has no accounts, collects nothing and sends no
 telemetry or crash reports.
 
-## Record session (live builds only)
+## Record session
 
-Record session is in the app only when it's built with the `live` feature,
-which is off by default; release builds don't have it. It reads network
-traffic on your own PC through Npcap, only while you've pressed Start, and
-never sends anything. It saves two text files in a `recordings` folder next
+Record session reads network traffic on your own PC through Npcap (libpcap
+on Linux), only between Start and Stop, and never sends anything. It saves two text files in a `recordings` folder next
 to the exe: the session log and a list of commands BattleBook doesn't read
 yet. Before saving, it removes login, system and chat messages, hides
 account details, tokens and addresses, and swaps player names for player1,
 player2 and so on. It doesn't upload the files; sharing them is up to you,
 and they're worth a read first.
 
-The overlay in those builds draws aura icons from the game client file the
+The overlay draws aura icons from the game client file the
 Artix Game Launcher keeps in its cache (`%APPDATA%\Artix Game Launcher\Cache`).
 It only reads that cache, and saves the icons it draws in
 `%LOCALAPPDATA%\BattleBook\icons`. Nothing from it leaves your PC.

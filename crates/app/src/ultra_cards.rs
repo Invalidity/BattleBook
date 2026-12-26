@@ -999,7 +999,7 @@ impl Render for UltraCards {
                         .child(
                             div()
                                 .text_color(rgb(p.muted))
-                                .child("Turn on Record session during this fight. BattleBook fills the card from what the server sends."),
+                                .child("This fight has no timeline yet. The guide lines below cover its mechanics."),
                         ),
                 ),
             })

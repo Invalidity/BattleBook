@@ -30,12 +30,14 @@ BattleBook is in early development (version 0.1).
 - **Settings:** eight themes. Tome (parchment, deep red and gold) is the
   default; the others are Night Raid, Field Guide, Grimoire, Verdant,
   Frostbound, Forge and High Contrast.
-- **Record session and the overlay** (only in builds with the `live`
-  feature, which release builds won't have): Record session reads your own
-  game traffic between Start and Stop, and the overlay shows the fight on
+- **Record session and the overlay:** Record session reads your own game
+  traffic between Start and Stop, and the overlay shows the fight on
   widgets over the AQW window: boss HP, taunts, auras and deaths.
-  `Ctrl+Shift+B` switches the widgets between locked and edit. Both are
-  read-only; see [Fair play](docs/wiki/Fair-play.md).
+  `Ctrl+Shift+B` switches the widgets between locked and edit. Both only
+  read, but reading game traffic is a grey area under Artix's rules, so use
+  them at your own risk; see [Fair play](docs/wiki/Fair-play.md). They need
+  [Npcap](https://npcap.com/) on Windows, or libpcap on Linux. The rest of
+  the app works without it.
 - **Wiki crawler:** a separate command-line tool that reads AQW Wiki pages
   into a local database for the goal tree. See
   [Wiki crawler](docs/wiki/Wiki-crawler.md).
@@ -59,9 +61,8 @@ cd BattleBook
 cargo run --release -p battlebook
 ```
 
-Add `--features live` for Record session and the overlay; on Windows they
-also need [Npcap](https://npcap.com/), and on Linux libpcap. You need Rust and, on Windows, the
-Visual Studio Build Tools. See
+Add `--features live` for Record session and the overlay, which the release
+builds have. You need Rust and, on Windows, the Visual Studio Build Tools. See
 [Building from source](docs/wiki/Building-from-source.md).
 
 ## Made with AI
@@ -79,9 +80,9 @@ BattleBook will never include bots, automation, packet sending, shop or quest
 loading, or any change to the game client, and it never asks for your AQW
 password. Artix's rules ban bots, cheats and third-party programs without
 defining the last one, so using any outside tool with AQW carries some risk
-to your account. The default build works only from its built-in data and files you open.
-Record session, in `live` builds only, reads your own game traffic and never
-sends, changes or blocks any of it. See
+to your account. The Ultra cards work only from built-in data and files you
+open. Record session reads your own game traffic, only between Start and Stop,
+and never sends, changes or blocks any of it. See
 [Fair play and Artix's rules](docs/wiki/Fair-play.md).
 
 ## Privacy

@@ -251,8 +251,9 @@ plays logs through the same feed as the live panel, and
 On Windows the widgets show only while AQW is in front. Other systems have
 no game window to follow, so the widgets sit on the primary display.
 
-The app uses the `live` crate only with the `live` feature, which is off by
-default, so a default or release build never reads traffic. Still to come: a
+The app uses the `live` crate only with the `live` feature. Release builds
+have it; a default build from source doesn't. Either way, no traffic is read
+until you press Start. Still to come: a
 settings screen in the main window (today the hotkey is changed in the
 file).
 
@@ -268,7 +269,7 @@ Suggested wording for the overlay's first-run notice and the README:
 > Artix's rules ban bots, cheats and undefined "third-party programs". The
 > overlay doesn't play for you, but we can't promise how Artix will read that
 > rule. The live module reads your game traffic, which is a grey area, and
-> it's off by default. Use either at your own risk.
+> only between Start and Stop. Use either at your own risk.
 
 ## Build order
 

@@ -25,8 +25,8 @@ with the AQW client.
 
 One Rust workspace: `crawler` (ureq + scraper + rusqlite), `core`, `app`
 (GPUI with GPUI Kit's components; egui/eframe is the fallback if GPUI's churn
-costs too much), and `live` (optional, a separate crate left out of the default
-build).
+costs too much), and `live` (a separate crate, left out of a default build from
+source and included in releases).
 
 ## Phases
 
@@ -49,7 +49,8 @@ build).
    is encrypted. The check itself is in the
    [live capture plan](Live-capture-plan.md). The traffic is plain text, so
    this is now the app's `live` feature: the Record session panel and the
-   live feed to the overlay.
+   live feed to the overlay. Release builds include it, and it reads only
+   between Start and Stop.
 
 ## Rules
 
