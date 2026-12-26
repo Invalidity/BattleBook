@@ -7,7 +7,7 @@ use battlebook_app::ultra_cards::{axis_labels, list_name};
 use battlebook_app::{BattleBookView, Section};
 use battlebook_core::timings::Role;
 use battlebook_core::{TimingBook, UltraBook};
-use gpui_kit::TestAppContext;
+use gpui_kit::{TestAppContext, VisualTestContext, px, size};
 use jiff::Timestamp;
 
 fn data() -> (UltraBook, TimingBook) {
@@ -215,4 +215,52 @@ fn a_checklist_file_that_doesnt_parse_is_left_alone(cx: &mut TestAppContext) {
         .unwrap();
     assert_eq!(std::fs::read_to_string(&ticks).unwrap(), "not json");
     std::fs::remove_dir_all(&dir).ok();
+}
+
+#[gpui_kit::test]
+fn the_reset_lists_give_every_name_room_at_any_window_width(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let (book, timings) = data();
+    let window = cx.add_window(|window, cx| {
+        let mut view = BattleBookView::new(&book, &timings, None, window, cx);
+        view.show(Section::Resets, cx);
+        view
+    });
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    // Whether the daily panel is under the weekly one, and how many columns
+    // its list has.
+    for (width, stacked, columns) in [
+        (1180., false, 2),
+        (900., false, 2),
+        (860., true, 2),
+        (760., true, 2),
+        (500., true, 1),
+    ] {
+        cx.simulate_resize(size(px(width), px(680.)));
+        cx.run_until_parked();
+        let weekly = cx.debug_bounds("resets-weekly").unwrap();
+        let daily = cx.debug_bounds("resets-daily").unwrap();
+        assert_eq!(daily.top() >= weekly.bottom(), stacked, "{width}");
+        assert!(
+            weekly.right() <= px(width) && daily.right() <= px(width),
+            "{width}"
+        );
+
+        let rows = [
+            "ultratyndarius",
+            "ultraezrajal",
+            "kathooldepths",
+            "warlordicewing",
+        ];
+        let rows = rows.map(|id| {
+            let selector: &'static str = format!("reset-row-{id}").leak();
+            let row = cx.debug_bounds(selector).unwrap();
+            // The longest names take about 125 px with their box.
+            assert!(row.size.width >= px(135.), "{id} at {width}: {row:?}");
+            assert!(row.right() <= daily.right(), "{id} at {width}: {row:?}");
+            row
+        });
+        let same_line = rows[0].top() == rows[1].top();
+        assert_eq!(same_line, columns == 2, "{width}");
+    }
 }

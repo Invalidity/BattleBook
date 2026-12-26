@@ -25,6 +25,15 @@ use crate::ultra_cards::list_name;
 /// How often the countdowns redraw.
 const REDRAW_EVERY: Duration = Duration::from_secs(1);
 
+/// The panels' widths side by side. The daily panel takes the rest of the
+/// row, and drops under the weekly one when less than its minimum is left.
+const WEEKLY_WIDTH: Pixels = px(300.);
+const DAILY_MIN_WIDTH: Pixels = px(330.);
+
+/// The narrowest a boss's row gets before its list drops to one column. It
+/// fits the longest names, such as "Warlord Icewing".
+const ROW_MIN_WIDTH: Pixels = px(135.);
+
 pub struct ResetsPage {
     ultras: Vec<Ultra>,
     /// The reset rules, or why they couldn't be loaded.
@@ -128,10 +137,6 @@ impl ResetsPage {
         let done = |u: &Ultra| self.checklist.is_done(rules, &u.id, kind, now);
         let count = ultras.iter().filter(|u| done(u)).count();
         let share = count as f32 / ultras.len().max(1) as f32;
-        let columns = match kind {
-            ResetKind::Weekly => 1,
-            ResetKind::Daily => 2,
-        };
         v_flex()
             .p_5()
             .gap_3()
@@ -141,9 +146,10 @@ impl ResetsPage {
             .bg(rgb(p.panel))
             .child(
                 h_flex()
+                    .flex_wrap()
                     .justify_between()
                     .items_baseline()
-                    .gap_2()
+                    .gap_x_2()
                     .child(
                         div()
                             .text_lg()
@@ -194,9 +200,9 @@ impl ResetsPage {
                     ),
             )
             .child(
-                div()
-                    .grid()
-                    .grid_cols(columns)
+                // Two columns where they fit, else one.
+                h_flex()
+                    .flex_wrap()
                     .gap_x_4()
                     .children(ultras.iter().map(|u| {
                         let on = done(u);
@@ -204,10 +210,13 @@ impl ResetsPage {
                         let join: SharedString = format!("/join {}", u.join).into();
                         div()
                             .id(SharedString::from(format!("reset-row-{}", u.id)))
+                            .debug_selector(|| format!("reset-row-{}", u.id))
                             .min_h(px(34.))
                             .flex()
                             .items_center()
-                            .min_w_0()
+                            .flex_basis(relative(0.4))
+                            .flex_grow_1()
+                            .min_w(ROW_MIN_WIDTH)
                             .overflow_hidden()
                             .when(on, |el| el.opacity(0.6))
                             .tooltip(move |window, cx| Tooltip::new(join.clone()).build(window, cx))
@@ -289,17 +298,25 @@ impl Render for ResetsPage {
                 Ok(rules) => el
                     .child(
                         h_flex()
+                            .flex_shrink_0()
+                            .flex_wrap()
                             .items_start()
                             .gap_4()
+                            // Side by side, the daily panel takes nearly all
+                            // the spare width. On its own row, each fills it.
                             .child(
                                 self.panel(rules, ResetKind::Weekly, now, &p, cx)
-                                    .w(px(300.))
-                                    .flex_shrink_0(),
+                                    .debug_selector(|| "resets-weekly".into())
+                                    .flex_basis(WEEKLY_WIDTH)
+                                    .min_w_0()
+                                    .flex_grow(1.),
                             )
                             .child(
                                 self.panel(rules, ResetKind::Daily, now, &p, cx)
-                                    .flex_1()
-                                    .min_w_0(),
+                                    .debug_selector(|| "resets-daily".into())
+                                    .flex_basis(DAILY_MIN_WIDTH)
+                                    .min_w_0()
+                                    .flex_grow(1000.),
                             ),
                     )
                     .child(div().text_xs().text_color(rgb(p.muted)).child(
