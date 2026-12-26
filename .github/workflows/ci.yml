@@ -4,6 +4,7 @@ name: CI
 # compiled reads them; the sample timeline the tests read is under
 # docs/samples and isn't a .md file.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
