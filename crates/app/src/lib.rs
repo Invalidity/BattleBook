@@ -2,13 +2,15 @@
 //!
 //! The main window has a sidebar with its sections: the Ultra cards, built
 //! from the timings in `data/ultra_timings.yaml` with the guide lines from
-//! `data/ultras.yaml` behind a toggle;
+//! `data/ultras.yaml` behind a toggle; the Ledger, with item goals and
+//! what each one needs;
 //! with the `live` feature (off by default), the Record session panel,
 //! which reads your own game traffic and drives the overlay widgets; and
 //! Settings, where the window's theme is picked (Tome by default).
 
 pub mod fight_overlay;
 pub mod icons;
+pub mod ledger;
 #[cfg(feature = "live")]
 pub mod live_feed;
 pub mod overlay;
@@ -22,6 +24,7 @@ use battlebook_core::{TimingBook, UltraBook};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use ledger::LedgerView;
 use std::path::PathBuf;
 use std::sync::Arc;
 use theme::{AppSettings, AppTheme};
@@ -31,6 +34,7 @@ use ultra_cards::UltraCards;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Ultras,
+    Ledger,
     #[cfg(feature = "live")]
     Record,
     Settings,
@@ -39,6 +43,7 @@ pub enum Section {
 impl Section {
     pub const ALL: &[Self] = &[
         Self::Ultras,
+        Self::Ledger,
         #[cfg(feature = "live")]
         Self::Record,
         Self::Settings,
@@ -47,6 +52,7 @@ impl Section {
     pub fn name(self) -> &'static str {
         match self {
             Self::Ultras => "Ultras",
+            Self::Ledger => "Ledger",
             #[cfg(feature = "live")]
             Self::Record => "Record session",
             Self::Settings => "Settings",
@@ -57,6 +63,7 @@ impl Section {
 /// The main window's content.
 pub struct BattleBookView {
     cards: Entity<UltraCards>,
+    ledger: Entity<LedgerView>,
     credits: SharedString,
     /// Whether the full credit line is shown under the cards.
     credits_open: bool,
@@ -73,7 +80,6 @@ pub struct BattleBookView {
 impl BattleBookView {
     /// The window, with its settings read from `settings_path` and their
     /// theme applied.
-    #[cfg_attr(not(feature = "live"), allow(unused_variables))]
     pub fn new(
         book: &UltraBook,
         timings: &TimingBook,
@@ -88,8 +94,10 @@ impl BattleBookView {
         };
         settings.theme.apply(cx);
         let theme = settings.theme;
+        let ledger = cx.new(|cx| LedgerView::new(settings_path.as_deref(), theme, window, cx));
         Self {
             cards: cx.new(|_| UltraCards::new(book.clone(), timings.clone(), theme)),
+            ledger,
             credits: credits_line(book),
             credits_open: false,
             section: Section::Ultras,
@@ -103,6 +111,10 @@ impl BattleBookView {
 
     pub fn cards(&self) -> &Entity<UltraCards> {
         &self.cards
+    }
+
+    pub fn ledger(&self) -> &Entity<LedgerView> {
+        &self.ledger
     }
 
     pub fn section(&self) -> Section {
@@ -124,6 +136,8 @@ impl BattleBookView {
         theme.apply(cx);
         self.cards
             .update(cx, |cards, cx| cards.set_theme(theme, cx));
+        self.ledger
+            .update(cx, |ledger, cx| ledger.set_theme(theme, cx));
         self.settings_problem = self
             .settings_path
             .as_deref()
@@ -163,7 +177,7 @@ impl BattleBookView {
                                 div()
                                     .text_xs()
                                     .text_color(rgb(p.side_muted))
-                                    .child("Ultra cards and fights"),
+                                    .child("Ultras and item goals"),
                             ),
                     ),
             )
@@ -471,6 +485,7 @@ impl Render for BattleBookView {
                     )
                 })
                 .into_any_element(),
+            Section::Ledger => self.ledger.clone().into_any_element(),
             #[cfg(feature = "live")]
             Section::Record => self.record.clone().into_any_element(),
             Section::Settings => self.settings_page(cx).into_any_element(),

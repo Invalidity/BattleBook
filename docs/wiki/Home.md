@@ -13,6 +13,7 @@ repository's GitHub wiki.
   SmartScreen, and checking a download.
 - [Building from source](Building-from-source.md)
 - [Reading the Ultra cards](Ultra-cards.md): what each status and kind means.
+- [The Ledger](Ledger.md): item goals, and the data file they need.
 
 ## Policies
 

@@ -1,9 +1,12 @@
 BattleBook test build
 
-The main app with the live feature on. The sidebar has Ultras, Record
-session and Settings; Record session holds the recording controls and
-the overlay switches. It opens no console window; to read its log
-messages, start it from a terminal (.\battlebook.exe in PowerShell).
+The main app with the live feature on. The sidebar has Ultras,
+Ledger, Record session and Settings. The Ledger needs
+aqw-items.json, which isn't in this build; the page says where to
+put it. Record session holds the recording controls and the
+overlay switches. It opens no console window; to read its log
+messages, start it from a terminal (.\battlebook.exe in
+PowerShell).
 
 Record session reads your own network traffic to follow the fight
 in the overlay widgets. It never sends, changes or blocks any
