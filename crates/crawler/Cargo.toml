@@ -17,6 +17,7 @@ name = "battlebook-crawler"
 path = "src/main.rs"
 
 [dependencies]
+battlebook-core.workspace = true
 serde.workspace = true
 serde_yaml_ng.workspace = true
 thiserror.workspace = true

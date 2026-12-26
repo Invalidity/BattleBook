@@ -78,6 +78,15 @@ pub struct Location {
     pub map: Option<Link>,
 }
 
+/// Something needed that has no page of its own, such as a drop that only
+/// exists during its quest (`Arcane Parchment x1`, dropped by two monsters).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Loose {
+    pub name: String,
+    pub qty: Option<u32>,
+    pub dropped_by: Vec<Link>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ItemInfo {
     pub item_type: Option<String>,
@@ -88,6 +97,8 @@ pub struct ItemInfo {
     pub locations: Vec<Location>,
     /// Each alternative merge, as its materials.
     pub recipes: Vec<Vec<Link>>,
+    /// Materials without a page, each with the index of its merge in `recipes`.
+    pub loose: Vec<(usize, Loose)>,
     pub reward_from: Vec<QuestRef>,
     pub dropped_by: Vec<Link>,
 }
@@ -96,8 +107,15 @@ pub struct ItemInfo {
 pub struct Quest {
     pub name: String,
     pub requirements: Option<String>,
+    /// What one turn-in takes.
     pub required: Vec<Link>,
+    /// What one turn-in takes that has no page of its own.
+    pub loose: Vec<Loose>,
+    /// What every turn-in gives. An item listed more than once gives one of
+    /// those counts (`x5`, `x6` or `x7`).
     pub rewards: Vec<Link>,
+    /// What a turn-in gives only some of the time.
+    pub random: Vec<Link>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,7 +126,7 @@ pub struct ShopRow {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Parsed {
-    Item(ItemInfo),
+    Item(Box<ItemInfo>),
     Quests(Vec<Quest>),
     Shop(Vec<ShopRow>),
     Monster { drops: Vec<Link> },
@@ -348,11 +366,14 @@ fn own_text(el: ElementRef<'_>) -> String {
     squash(&s)
 }
 
-/// `<p><strong>Label:</strong> value <br/> <strong>Next:</strong> ...</p>`
-/// split into (label, text, links).
-fn fields(p: ElementRef<'_>) -> Vec<(String, String, Vec<Link>)> {
-    let mut out: Vec<(String, String, Vec<Link>)> = Vec::new();
-    for child in p.children() {
+/// A label with its text and links.
+type Field = (String, String, Vec<Link>);
+
+/// `<strong>Label:</strong> value <br/> <strong>Next:</strong> ...` split
+/// into its labels.
+fn fields<'a>(nodes: impl Iterator<Item = NodeRef<'a, Node>>) -> Vec<Field> {
+    let mut out: Vec<Field> = Vec::new();
+    for child in nodes {
         if let Some(el) = ElementRef::wrap(child)
             && el.value().name() == "strong"
         {
@@ -380,6 +401,115 @@ fn fields(p: ElementRef<'_>) -> Vec<(String, String, Vec<Link>)> {
     out
 }
 
+/// The parts of a page body the parsers read, in order.
+enum Block<'a> {
+    Fields(Vec<Field>),
+    List(ElementRef<'a>),
+}
+
+/// The labelled paragraphs and lists directly under `el`. The wiki leaves
+/// out the `<p>` when a picture comes first (every Legend quest starts with
+/// its badge), so loose text between blocks is read like a paragraph.
+fn blocks(el: ElementRef<'_>) -> Vec<Block<'_>> {
+    fn flush<'a>(run: &mut Vec<NodeRef<'a, Node>>, out: &mut Vec<Block<'a>>) {
+        let found = fields(run.drain(..));
+        if !found.is_empty() {
+            out.push(Block::Fields(found));
+        }
+    }
+    let mut out = Vec::new();
+    let mut run = Vec::new();
+    for child in el.children() {
+        let name = child.value().as_element().map(|e| e.name());
+        match name {
+            None | Some("a" | "br" | "em" | "strong" | "span" | "sub" | "sup") => run.push(child),
+            Some(name) => {
+                flush(&mut run, &mut out);
+                let el = ElementRef::wrap(child).expect("element node");
+                match name {
+                    "p" => out.push(Block::Fields(fields(el.children()))),
+                    "ul" => out.push(Block::List(el)),
+                    _ => {}
+                }
+            }
+        }
+    }
+    flush(&mut run, &mut out);
+    out
+}
+
+/// One line of a list of needed things.
+enum Entry {
+    Linked(Link),
+    Loose(Loose),
+}
+
+/// Reads `Void Aura x20`, or a line whose item has no page: `Arcane
+/// Parchment x1` with its monsters in a nested list, or `Gem x3 (Dropped by
+/// Ogre)`, where the link is the monster and not the item.
+fn entry(li: ElementRef<'_>) -> Option<Entry> {
+    let text = own_text(li);
+    let inline = links_in(li, true);
+    if !inline.is_empty() && (starts_with_link(li) || !text.contains("Dropped by")) {
+        return inline.into_iter().next().map(Entry::Linked);
+    }
+    let head = text.split("(Dropped").next().unwrap_or(&text).trim();
+    let (name, qty) = name_and_count(head);
+    if name.is_empty() {
+        return None;
+    }
+    let mut dropped_by = inline;
+    if let Some(list) = sublist(li) {
+        for li in direct_items(list).filter(|li| own_text(*li).contains("Dropped by")) {
+            dropped_by.extend(links_in(li, true));
+        }
+    }
+    Some(Entry::Loose(Loose {
+        name,
+        qty,
+        dropped_by,
+    }))
+}
+
+/// Whether nothing but quotes and pictures comes before the first link.
+fn starts_with_link(li: ElementRef<'_>) -> bool {
+    for node in li.descendants() {
+        match node.value() {
+            Node::Text(t) if !unquote(&squash(t)).is_empty() => return false,
+            Node::Element(e) if e.name() == "a" => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// `Arcane Parchment x1` as its name and count; `50,000 Gold` too.
+fn name_and_count(text: &str) -> (String, Option<u32>) {
+    if let Some(amount) = text.strip_suffix(" Gold")
+        && let Ok(n) = amount.replace(',', "").parse()
+    {
+        return ("Gold".into(), Some(n));
+    }
+    if let Some((name, last)) = text.rsplit_once(' ')
+        && let Some(n) = parse_qty(last)
+    {
+        return (unquote(name), Some(n));
+    }
+    (unquote(text), None)
+}
+
+/// Splits list lines into linked things and those without a page.
+fn entries<'a>(lines: impl Iterator<Item = ElementRef<'a>>) -> (Vec<Link>, Vec<Loose>) {
+    let (mut linked, mut loose) = (Vec::new(), Vec::new());
+    for line in lines.filter_map(entry) {
+        match line {
+            Entry::Linked(l) => linked.push(l),
+            Entry::Loose(l) => loose.push(l),
+        }
+    }
+    (linked, loose)
+}
+
 fn direct_items(list: ElementRef<'_>) -> impl Iterator<Item = ElementRef<'_>> {
     list.children()
         .filter_map(ElementRef::wrap)
@@ -402,7 +532,7 @@ fn quest_refs(links: Vec<Link>) -> impl Iterator<Item = QuestRef> {
 /// Reads a page body into what it describes.
 pub fn parse(page: &Page) -> Parsed {
     match page.kind {
-        Kind::Item => Parsed::Item(parse_item(&page.content)),
+        Kind::Item => Parsed::Item(Box::new(parse_item(&page.content))),
         Kind::Quests => Parsed::Quests(parse_quests(&page.content, &page.title)),
         Kind::Shop => Parsed::Shop(parse_shop(&page.content)),
         Kind::Monster => Parsed::Monster {
@@ -416,16 +546,15 @@ fn parse_item(content: &str) -> ItemInfo {
     let frag = Html::parse_fragment(content);
     let mut info = ItemInfo::default();
     let mut label = String::new();
-    for el in frag.root_element().children().filter_map(ElementRef::wrap) {
-        match el.value().name() {
-            "p" => {
-                for (lab, text, links) in fields(el) {
+    for block in blocks(frag.root_element()) {
+        match block {
+            Block::Fields(found) => {
+                for (lab, text, links) in found {
                     item_field(&mut info, &lab, &text, links);
                     label = lab;
                 }
             }
-            "ul" => item_list(&mut info, &label, el),
-            _ => {}
+            Block::List(ul) => item_list(&mut info, &label, ul),
         }
     }
     info
@@ -476,18 +605,27 @@ fn item_list(info: &mut ItemInfo, label: &str, list: ElementRef<'_>) {
         "Price" => {
             for li in direct_items(list) {
                 let head = own_text(li);
-                let nested: Vec<Link> = sublist(li)
-                    .map(|ul| {
+                let merge = head.contains("Merge");
+                let (nested, loose) = match sublist(li) {
+                    Some(ul) if merge => entries(direct_items(ul)),
+                    Some(ul) => (
                         direct_items(ul)
                             .filter_map(|i| links_in(i, true).into_iter().next())
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                let inline = links_in(li, true);
-                let links = if nested.is_empty() { inline } else { nested };
-                if head.contains("Merge") {
-                    if !links.is_empty() {
+                            .collect(),
+                        Vec::new(),
+                    ),
+                    None => Default::default(),
+                };
+                let links = if nested.is_empty() && loose.is_empty() {
+                    links_in(li, true)
+                } else {
+                    nested
+                };
+                if merge {
+                    if !(links.is_empty() && loose.is_empty()) {
+                        let recipe = info.recipes.len();
                         info.recipes.push(links);
+                        info.loose.extend(loose.into_iter().map(|l| (recipe, l)));
                     }
                 } else {
                     price_text(info, &head, links);
@@ -521,7 +659,11 @@ fn parse_quests(content: &str, title: &str) -> Vec<Quest> {
     }
     if quests.is_empty() {
         let mut quest = parse_quest(frag.root_element());
-        if !quest.required.is_empty() || !quest.rewards.is_empty() {
+        if !(quest.required.is_empty()
+            && quest.loose.is_empty()
+            && quest.rewards.is_empty()
+            && quest.random.is_empty())
+        {
             quest.name = title.to_string();
             quests.push(quest);
         }
@@ -529,29 +671,45 @@ fn parse_quests(content: &str, title: &str) -> Vec<Quest> {
     quests
 }
 
+/// Whether a quest's list is of what it gives. Rewards that are items often
+/// come under a plain "Items:" after the gold and experience.
+fn gives(label: &str) -> bool {
+    label.contains("Reward") || label.contains("receive") || matches!(label, "Items" | "Item")
+}
+
 fn parse_quest(pane: ElementRef<'_>) -> Quest {
     let mut quest = Quest::default();
     let mut label = String::new();
-    for el in pane.children().filter_map(ElementRef::wrap) {
-        match el.value().name() {
-            "p" => {
-                for (lab, text, _) in fields(el) {
+    for block in blocks(pane) {
+        match block {
+            Block::Fields(found) => {
+                for (lab, text, _) in found {
                     if lab == "Requirements" && !text.is_empty() {
                         quest.requirements = Some(text);
                     }
                     label = lab;
                 }
             }
-            "ul" => {
-                let entries =
-                    direct_items(el).filter_map(|li| links_in(li, true).into_iter().next());
-                if label.contains("Required") {
-                    quest.required.extend(entries);
-                } else if label.contains("Reward") || label.contains("receive") {
-                    quest.rewards.extend(entries);
+            Block::List(ul) if label.contains("Required") => {
+                let (linked, loose) = entries(direct_items(ul));
+                quest.required.extend(linked);
+                quest.loose.extend(loose);
+            }
+            Block::List(ul) if gives(&label) => {
+                let given: Vec<Link> = direct_items(ul)
+                    .filter_map(|li| links_in(li, true).into_iter().next())
+                    .collect();
+                // "One of the following" is luck when it lists several items,
+                // and only a varying count when it lists one.
+                let one_of_many = label.contains("one of the following")
+                    && given.iter().any(|l| l.slug != given[0].slug);
+                if label.contains("random") || label.contains("may also") || one_of_many {
+                    quest.random.extend(given);
+                } else {
+                    quest.rewards.extend(given);
                 }
             }
-            _ => {}
+            Block::List(_) => {}
         }
     }
     quest
@@ -590,7 +748,7 @@ fn parse_monster(content: &str) -> Vec<Link> {
     for el in frag.root_element().children().filter_map(ElementRef::wrap) {
         match el.value().name() {
             "p" => {
-                for (lab, _, links) in fields(el) {
+                for (lab, _, links) in fields(el.children()) {
                     if is_drops(&lab) {
                         drops.extend(links);
                     }
@@ -618,6 +776,43 @@ mod tests {
         assert_eq!(parse_qty(" x1,000,"), Some(1000));
         assert_eq!(parse_qty("Box"), None);
         assert_eq!(parse_qty(" (Shop)"), None);
+    }
+
+    #[test]
+    fn names_with_counts() {
+        let of = |t: &str| {
+            let (name, n) = name_and_count(t);
+            (name, n)
+        };
+        assert_eq!(
+            of("Arcane Parchment x1"),
+            ("Arcane Parchment".into(), Some(1))
+        );
+        assert_eq!(of("Undead Energy x5,000").1, Some(5000));
+        assert_eq!(of("50,000 Gold"), ("Gold".into(), Some(50_000)));
+        assert_eq!(of("Heart of Gold"), ("Heart of Gold".into(), None));
+        assert_eq!(of("'Slime'"), ("Slime".into(), None));
+    }
+
+    #[test]
+    fn a_linked_monster_is_not_the_item_it_drops() {
+        // Written for this test in the wiki's layout.
+        let html = "<p><strong>Items Required:</strong></p>\n<ul>\n\
+            <li><a href=\"/shiny-gem\">Shiny Gem</a> x2</li>\n\
+            <li>Ogre Tooth x3 (Dropped by <a href=\"/ogre\">Ogre</a>)</li>\n</ul>\n\
+            <p><strong>You will receive one of the following items:</strong></p>\n<ul>\n\
+            <li><a href=\"/hat\">Hat</a></li>\n<li><a href=\"/cape\">Cape</a></li>\n</ul>";
+        let quests = parse_quests(html, "A Quest");
+        let q = &quests[0];
+        assert_eq!(q.required.len(), 1);
+        assert_eq!(q.required[0].name, "Shiny Gem");
+        assert_eq!(
+            (q.loose[0].name.as_str(), q.loose[0].qty),
+            ("Ogre Tooth", Some(3))
+        );
+        assert_eq!(q.loose[0].dropped_by[0].name, "Ogre");
+        assert!(q.rewards.is_empty(), "one of two items is luck");
+        assert_eq!(q.random.len(), 2);
     }
 
     #[test]

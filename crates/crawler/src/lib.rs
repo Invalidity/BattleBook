@@ -14,6 +14,7 @@
 //! license, CC BY-SA 3.0, with credit (see `docs/DATA_LICENSE.md`).
 
 pub mod crawl;
+pub mod export;
 pub mod fetch;
 pub mod parse;
 pub mod polite;

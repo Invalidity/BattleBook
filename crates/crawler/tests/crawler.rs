@@ -5,12 +5,13 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
+use battlebook_core::ItemBook;
 use battlebook_crawler::crawl::{self, Options};
 use battlebook_crawler::fetch::{FetchError, Fetched, Fetcher};
 use battlebook_crawler::parse::{self, Kind, Parsed};
 use battlebook_crawler::polite::{Clock, MIN_DELAY, Pacer, Slug};
 use battlebook_crawler::store::{LICENSE, Store, Tier};
-use battlebook_crawler::{seeds, tree};
+use battlebook_crawler::{export, seeds, tree};
 
 const FIXTURES: &[(&str, &str)] = &[
     (
@@ -200,6 +201,43 @@ fn quest_page() {
     assert_eq!(first.required[0].slug.as_str(), "astral-ephemerite-essence");
     assert!(first.required.iter().all(|l| l.qty == Some(20)));
     assert!(first.rewards.iter().all(|l| l.slug.as_str() == "void-aura"));
+    assert!(first.random.is_empty() && first.loose.is_empty());
+
+    // A Legend quest opens with a badge, so its requirements aren't in a <p>.
+    assert_eq!(quests[1].name, "Gathering Unstable Essences");
+    assert_eq!(
+        quests[1].requirements.as_deref(),
+        Some("Must have Rank 10 Evil.")
+    );
+
+    // Its daily gives 50 auras every time and a scroll only sometimes.
+    let daily = &quests[3];
+    assert_eq!(daily.name, "The Encroaching Shadows (Daily)");
+    assert_eq!(
+        (daily.rewards[0].slug.as_str(), daily.rewards[0].qty),
+        ("void-aura", Some(50))
+    );
+    assert_eq!(daily.random[0].slug.as_str(), "necro-scroll-of-dark-arts");
+
+    // A drop that only exists during the quest has no page to link.
+    let badge = quests
+        .iter()
+        .find(|q| q.loose.iter().any(|l| l.name == "Arcane Parchment"))
+        .expect("the badge quest's parchment is read");
+    assert!(badge.required.is_empty());
+    assert_eq!(badge.loose[0].qty, Some(1));
+    let monsters: Vec<&str> = badge.loose[0]
+        .dropped_by
+        .iter()
+        .map(|m| m.name.as_str())
+        .collect();
+    assert_eq!(
+        monsters,
+        [
+            "Big Jack Sprat (Level 5) (Version 1)",
+            "Skeletal Warrior (Level 3) (Version 1)"
+        ]
+    );
     assert!(
         quests
             .iter()
@@ -592,6 +630,151 @@ fn database_carries_the_license_and_credits() {
         store.disambiguations().unwrap(),
         ["blinding-light-of-destiny"]
     );
+}
+
+/// The sample database's item file, as `export` writes it.
+fn exported() -> ItemBook {
+    let mut store = seeded_store();
+    crawl::run(
+        &mut store,
+        &mut FakeWiki::default(),
+        &opts(1000),
+        &|| 1_000_000,
+        &mut quiet,
+    )
+    .unwrap();
+    export::build(&store, 2_000_000).unwrap()
+}
+
+#[test]
+fn the_export_has_what_the_ledger_needs() {
+    let book = exported();
+    // What the app would do with the file.
+    let book = ItemBook::from_json(&book.to_json()).expect("the app can load it");
+    assert_eq!(
+        book.goals,
+        ["necrotic-sword-of-doom-sword", "legion-revenant-class"],
+        "seeds in crawl order, without the disambiguation page"
+    );
+    let nsod = book.item("necrotic-sword-of-doom-sword").unwrap();
+    assert_eq!(nsod.merges.len(), 2);
+    assert_eq!(nsod.places[0].map.as_deref(), Some("Shadowfall"));
+    assert_eq!(nsod.price, None, "N/A isn't a price");
+
+    // Counts are per turn-in, with what one turn-in gives back.
+    let aura = book.item("void-aura").unwrap();
+    assert!(aura.ac && !aura.legend);
+    assert_eq!(aura.fetched_at, Some(1_000_000));
+    let retrieve = aura
+        .quests
+        .iter()
+        .find(|q| q.name == "Retrieve Void Auras")
+        .unwrap();
+    assert_eq!((retrieve.gives_min, retrieve.gives_max), (5, 7));
+    assert_eq!(retrieve.needs.len(), 10);
+    assert!(retrieve.needs.iter().all(|n| n.qty == 20));
+    assert_eq!(
+        retrieve.requirements.as_deref(),
+        Some("Must have Rank 10 Evil.")
+    );
+    let daily = aura
+        .quests
+        .iter()
+        .find(|q| q.name == "The Encroaching Shadows (Daily)")
+        .unwrap();
+    assert_eq!((daily.gives_min, daily.gives_max), (50, 50));
+    assert_eq!(book.item("doom-heart").unwrap().drops, ["ULTRA Sepulchure"]);
+
+    // Items the crawl has no page for are still named, and reported.
+    let essence = book.item("astral-ephemerite-essence").unwrap();
+    assert_eq!(essence.name, "Astral Ephemerite Essence");
+    assert_eq!(essence.fetched_at, None);
+    assert!(export::unread(&book).contains(&"astral-ephemerite-essence"));
+}
+
+#[test]
+fn the_export_carries_the_license_and_no_page_text() {
+    let book = exported();
+    assert_eq!(book.license, LICENSE);
+    assert!(book.notice.contains("credits list"), "{}", book.notice);
+    let aura = book
+        .credits
+        .iter()
+        .find(|c| c.title == "Void Aura")
+        .unwrap();
+    assert_eq!(aura.url, "https://aqwwiki.wikidot.com/void-aura");
+    assert_eq!(aura.editors.as_deref(), Some("Thanks to Apus"));
+    let text = book.to_json();
+    for banned in ["<p>", "<li>", "<img", ".png"] {
+        assert!(!text.contains(banned), "the export has {banned}");
+    }
+}
+
+#[test]
+fn a_quest_only_drop_reaches_the_tree_and_the_export() {
+    // An item rewarded by the badge quest, whose parchment has no page.
+    let mut store = seeded_store();
+    crawl::run(
+        &mut store,
+        &mut FakeWiki::default(),
+        &opts(1000),
+        &|| 1_000_000,
+        &mut quiet,
+    )
+    .unwrap();
+    let Parsed::Quests(quests) = page("braeus-quests").1 else {
+        panic!()
+    };
+    let quest = quests.iter().find(|q| !q.loose.is_empty()).unwrap();
+    let (mut heart, _) = page("doom-heart");
+    heart.slug = slug("test-badge");
+    heart.title = "Test Badge".into();
+    let info = parse::ItemInfo {
+        reward_from: vec![parse::QuestRef {
+            page: slug("braeus-quests"),
+            quest: quest.name.clone(),
+        }],
+        ..Default::default()
+    };
+    store
+        .put_page(&heart, &Parsed::Item(Box::new(info)), 1_000_000)
+        .unwrap();
+
+    let text = tree::render(&tree::build(&store, "test-badge", 12).unwrap());
+    assert!(text.contains("Arcane Parchment x1\n"), "{text}");
+    assert!(text.contains("dropped by Skeletal Warrior"), "{text}");
+
+    let book = export::build(&store, 2_000_000).unwrap();
+    book.validate().unwrap();
+    let way = &book.item("test-badge").unwrap().quests[0];
+    assert_eq!(way.needs[0].item, "braeus-quests#arcane-parchment");
+    let parchment = book.item(&way.needs[0].item).unwrap();
+    assert_eq!(parchment.name, "Arcane Parchment");
+    assert_eq!(parchment.drops.len(), 2);
+}
+
+#[test]
+fn reparse_updates_rows_from_the_cache_and_leaves_the_queue_alone() {
+    let mut store = seeded_store();
+    crawl::run(
+        &mut store,
+        &mut FakeWiki::default(),
+        &opts(1000),
+        &|| 1_000_000,
+        &mut quiet,
+    )
+    .unwrap();
+    let queue = store.queue_counts().unwrap();
+    let want = export::build(&store, 5).unwrap();
+    // Stand in for rows saved by an older parser.
+    let (quests, _) = page("braeus-quests");
+    store
+        .put_page(&quests, &Parsed::Nothing, 1_000_000)
+        .unwrap();
+    assert_ne!(export::build(&store, 5).unwrap(), want);
+    assert_eq!(store.reparse().unwrap() as i64, store.page_count().unwrap());
+    assert_eq!(export::build(&store, 5).unwrap(), want);
+    assert_eq!(store.queue_counts().unwrap(), queue);
 }
 
 #[test]
