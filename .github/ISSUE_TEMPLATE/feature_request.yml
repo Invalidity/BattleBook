@@ -1,0 +1,21 @@
+name: Feature or QoL idea
+description: Something BattleBook should do, or do more easily.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        BattleBook only works from public data. Requests for bots, automation, packet tools or client changes are closed; see the Fair play page.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to do
+      description: The situation in the game, and where the app gets in the way or falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true

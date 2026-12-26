@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "stonecrusher",
+  "name": "StoneCrusher",
+  "aliases": ["SC"],
+  "sources": [
+    {
+      "id": "wiki-stonecrusher",
+      "title": "AQW Wiki: StoneCrusher (AC)",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/stonecrusher-ac",
+      "as_of": "2026-10-12",
+      "note": "The wiki has pages for the AC and merge versions. This file follows the AC page."
+    },
+    {
+      "id": "solaris-class-stonecrusher",
+      "title": "Solaris guild guides: StoneCrusher",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/stonecrusher",
+      "as_of": "2026-12-15",
+      "note": "The guide names no writer and credits no videos."
+    },
+    {
+      "id": "solaris-dage",
+      "title": "Solaris guild guides: Ultra Dage",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/ultra-weeklies/ultradage",
+      "as_of": "2026-12-15",
+      "video_credits": ["MrGoon", "Wahzzers", "Fam", "AqwThrowAway"],
+      "note": "The guide text names no writer. The page credits the people above for its videos."
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says StoneCrusher taunts with a Scroll of Enrage."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Auto Attack",
+      "cooldown_seconds": 2,
+      "status": "unconfirmed",
+      "sources": ["wiki-stonecrusher"]
+    },
+    {
+      "slot": "a1",
+      "name": "Stalagmite",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-stonecrusher"],
+      "note": "Stacks Bruised, which raises the target's damage taken."
+    },
+    {
+      "slot": "a2",
+      "name": "Echoing Earth",
+      "cooldown_seconds": 18,
+      "status": "unconfirmed",
+      "sources": ["wiki-stonecrusher"],
+      "note": "Party haste and crit chance, and mana."
+    },
+    {
+      "slot": "a3",
+      "name": "Land's Embrace",
+      "cooldown_seconds": 12,
+      "status": "unconfirmed",
+      "sources": ["wiki-stonecrusher"],
+      "note": "Party damage reduction with a small heal over time."
+    },
+    {
+      "slot": "a4",
+      "name": "Endless Fissure",
+      "cooldown_seconds": 30,
+      "status": "unconfirmed",
+      "sources": ["wiki-stonecrusher"],
+      "note": "Damage over time that grows with each tick for 30 seconds."
+    }
+  ],
+  "rotations": [
+    {
+      "id": "spam",
+      "label": "Main rotation",
+      "any_order": true,
+      "repeat": true,
+      "steps": [
+        { "slot": "a1" },
+        { "slot": "a2" },
+        { "slot": "a3" },
+        { "slot": "a4" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-stonecrusher"],
+      "note": "Solaris says to just spam the skills."
+    },
+    {
+      "id": "dage",
+      "label": "Ultra Dage",
+      "ultra": "ultradage",
+      "any_order": true,
+      "repeat": true,
+      "steps": [
+        { "slot": "a1" },
+        { "slot": "a2" },
+        { "slot": "a4" }
+      ],
+      "skip": ["a3"],
+      "status": "unconfirmed",
+      "sources": ["solaris-dage"],
+      "note": "From the Ultra Dage card: bring no SC if you can, and if one comes, it never uses skill 4 (Land's Embrace). The other skills are the main rotation's."
+    }
+  ],
+  "notes": [
+    {
+      "text": "None of its skills applies Focus, so when a fight gives this class a taunt job it taunts with a Scroll of Enrage in the consumable slot (i1).",
+      "status": "confirmed",
+      "sources": ["wiki-stonecrusher", "maintainer"],
+      "note": "The wiki lists no Focus on any of its skills; the maintainer's play notes (Dec 2026) say it taunts with a Scroll of Enrage."
+    }
+  ]
+}

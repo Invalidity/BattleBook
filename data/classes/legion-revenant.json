@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "legion-revenant",
+  "name": "Legion Revenant",
+  "aliases": ["LR"],
+  "sources": [
+    {
+      "id": "wiki-legion-revenant",
+      "title": "AQW Wiki: Legion Revenant (Class)",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/legion-revenant-class",
+      "as_of": "2026-10-18"
+    },
+    {
+      "id": "solaris-class-legion-revenant",
+      "title": "Solaris guild guides: Legion Revenant",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/legion-revenant",
+      "as_of": "2026-12-15",
+      "note": "The guide names no writer and credits no videos."
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says Legion Revenant taunts with a Scroll of Enrage."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Malevolent Burst",
+      "cooldown_seconds": 1.5,
+      "status": "unconfirmed",
+      "sources": ["wiki-legion-revenant"],
+      "note": "Hits up to 3 targets and restores mana."
+    },
+    {
+      "slot": "a1",
+      "name": "Atramentous Shade",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-legion-revenant"],
+      "note": "Applies Decay, which lowers Dodge and deals damage over time."
+    },
+    {
+      "slot": "a2",
+      "name": "Wicked Purgatory",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-legion-revenant"]
+    },
+    {
+      "slot": "a3",
+      "name": "Depraved Empowerment",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-legion-revenant"],
+      "note": "Party buffs and an Arcane Shield that bosses can't remove."
+    },
+    {
+      "slot": "a4",
+      "name": "Anathema",
+      "cooldown_seconds": 12,
+      "status": "unconfirmed",
+      "sources": ["wiki-legion-revenant"]
+    }
+  ],
+  "rotations": [
+    {
+      "id": "spam",
+      "label": "Main rotation",
+      "any_order": true,
+      "repeat": true,
+      "steps": [
+        { "slot": "a1", "note": "Atramentous Shade: hold it for a boss that heals (see the note)." },
+        { "slot": "a2" },
+        { "slot": "a3" },
+        { "slot": "a4" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-legion-revenant"],
+      "note": "Solaris says to just spam the skills."
+    }
+  ],
+  "notes": [
+    {
+      "text": "Decay (Atramentous Shade, skill 2) is worth timing for when a boss heals.",
+      "status": "unconfirmed",
+      "sources": ["solaris-class-legion-revenant"]
+    },
+    {
+      "text": "None of its skills applies Focus, so when a fight gives this class a taunt job it taunts with a Scroll of Enrage in the consumable slot (i1).",
+      "status": "confirmed",
+      "sources": ["wiki-legion-revenant", "maintainer"],
+      "note": "The wiki lists no Focus on any of its skills; the maintainer's play notes (Dec 2026) say it taunts with a Scroll of Enrage."
+    }
+  ]
+}

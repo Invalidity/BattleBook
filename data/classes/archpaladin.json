@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "archpaladin",
+  "name": "ArchPaladin",
+  "aliases": ["AP"],
+  "sources": [
+    {
+      "id": "wiki-archpaladin",
+      "title": "AQW Wiki: ArchPaladin (0 AC)",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/archpaladin-0-ac",
+      "as_of": "2026-10-17",
+      "note": "The wiki has pages for the 0 AC and AC versions. This file follows the 0 AC page."
+    },
+    {
+      "id": "solaris-class-archpaladin",
+      "title": "Solaris guild guides: ArchPaladin",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/archpaladin",
+      "as_of": "2026-12-15",
+      "note": "The guide names no writer and credits no videos."
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says ArchPaladin taunts with a Scroll of Enrage."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Auto Attack",
+      "cooldown_seconds": 2,
+      "status": "unconfirmed",
+      "sources": ["wiki-archpaladin"]
+    },
+    {
+      "slot": "a1",
+      "name": "Commandment",
+      "cooldown_seconds": 5,
+      "status": "unconfirmed",
+      "sources": ["wiki-archpaladin"],
+      "note": "Stacking Dodge, Defense and hit chance debuffs, up to 6 stacks for 10 seconds."
+    },
+    {
+      "slot": "a2",
+      "name": "Hymn of Light",
+      "cooldown_seconds": 10,
+      "status": "unconfirmed",
+      "sources": ["wiki-archpaladin"],
+      "note": "Party heal."
+    },
+    {
+      "slot": "a3",
+      "name": "Righteous Seal",
+      "cooldown_seconds": 25,
+      "status": "unconfirmed",
+      "sources": ["wiki-archpaladin"],
+      "note": "Cuts the target's damage by 90% for 7 seconds."
+    },
+    {
+      "slot": "a4",
+      "name": "Sacred Magic: Eden",
+      "cooldown_seconds": 25,
+      "status": "unconfirmed",
+      "sources": ["wiki-archpaladin"],
+      "note": "Hits twice as hard on a Sealed target, and uses up the Seal."
+    }
+  ],
+  "rotations": [
+    {
+      "id": "main",
+      "label": "Main rotation",
+      "any_order": true,
+      "repeat": true,
+      "steps": [
+        { "slot": "a1" },
+        { "slot": "a2" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-archpaladin"],
+      "note": "Solaris: spam skills 2 and 3 and keep every buff and debuff up."
+    },
+    {
+      "id": "seal-then-eden",
+      "label": "Seal, then Eden",
+      "repeat": true,
+      "steps": [
+        { "slot": "a3", "note": "Righteous Seal." },
+        { "slot": "a4", "note": "Eden when the Seal is nearly over, so the Seal isn't broken early." }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-archpaladin"],
+      "note": "Solaris says to use skill 5 when skill 4 is almost ending. The Ultra cards say the same for AP's Seal on several fights."
+    }
+  ],
+  "notes": [
+    {
+      "text": "None of its skills applies Focus, so when a fight gives this class a taunt job it taunts with a Scroll of Enrage in the consumable slot (i1).",
+      "status": "confirmed",
+      "sources": ["wiki-archpaladin", "maintainer"],
+      "note": "The wiki lists no Focus on any of its skills; the maintainer's play notes (Dec 2026) say it taunts with a Scroll of Enrage."
+    }
+  ]
+}

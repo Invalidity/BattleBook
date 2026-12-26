@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/app", "crates/crawler", "crates/live"]
+default-members = ["crates/core", "crates/app", "crates/crawler"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/Invalidity/BattleBook"
+rust-version = "1.100"
+
+[workspace.dependencies]
+battlebook-core = { path = "crates/core" }
+serde = { version = "1", features = ["derive"] }
+serde_yaml_ng = "0.10"
+thiserror = "2"
+# The UI stack is pinned to an exact release. gpui-kit 1.x pins official GPUI
+# (0.3.0 for gpui-kit 1.0) and can move to a newer GPUI in a minor release.
+# Bump it on purpose, in its own PR, and re-run the spike and the overlay test
+# on Windows: the overlay relies on GPUI's Windows window code.
+gpui-kit = { version = "=1.0.0" }
+
+# Windows CI builds and tests with this, and its programs are the test
+# builds. Dependencies such as GPUI are optimised so the overlay runs
+# smoothly; BattleBook's own code isn't, so it compiles quickly.
+[profile.testbuild]
+inherits = "dev"
+debug = "line-tables-only"
+
+[profile.testbuild.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

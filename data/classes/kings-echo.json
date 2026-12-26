@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "kings-echo",
+  "name": "King's Echo",
+  "aliases": ["KE"],
+  "sources": [
+    {
+      "id": "wiki-kings-echo",
+      "title": "AQW Wiki: King's Echo",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/king-s-echo",
+      "as_of": "2026-12-15"
+    },
+    {
+      "id": "artix-kings-echo",
+      "title": "Artix release post: King's Echo class preview",
+      "author": "Artix Entertainment",
+      "url": "https://www.artix.com/posts/aqw-10oct25-alteonclasspreview",
+      "as_of": "2025-10-18"
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says King's Echo applies Focus, without naming the skill."
+    },
+    {
+      "id": "solaris-class-kings-echo",
+      "title": "Solaris guild guides: King's Echo",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/kings-echo",
+      "as_of": "2026-12-14",
+      "note": "The guide names no writer and credits no videos."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Dragon Sword",
+      "cooldown_seconds": 2.5,
+      "status": "confirmed",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"],
+      "note": "Hits harder while Residual Energy is infused into it by CORVAK!."
+    },
+    {
+      "slot": "a1",
+      "name": "Liberation Mace",
+      "cooldown_seconds": 3,
+      "status": "confirmed",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"]
+    },
+    {
+      "slot": "a2",
+      "name": "Bolt of Authority",
+      "cooldown_seconds": 3,
+      "status": "confirmed",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"],
+      "note": "Builds Residual Energy, up to 8 stacks."
+    },
+    {
+      "slot": "a3",
+      "name": "King's Shield",
+      "cooldown_seconds": 5,
+      "status": "confirmed",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"],
+      "focus": {
+        "applies": true,
+        "seconds": 4,
+        "status": "confirmed",
+        "sources": ["wiki-kings-echo", "artix-kings-echo", "maintainer"],
+        "note": "The barrier and the Focus can't come back until CORVAK! is used, so King's Shield taunts once per CORVAK!."
+      }
+    },
+    {
+      "slot": "a4",
+      "name": "CORVAK!",
+      "cooldown_seconds": 16,
+      "status": "confirmed",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"],
+      "note": "Refills mana and lets the next King's Shield apply Focus again."
+    }
+  ],
+  "taunt": {
+    "applies": true,
+    "status": "confirmed",
+    "sources": ["wiki-kings-echo", "artix-kings-echo", "maintainer"]
+  },
+  "rotations": [
+    {
+      "id": "taunt-loop",
+      "label": "Taunt loop",
+      "repeat": true,
+      "steps": [
+        { "slot": "a3", "note": "King's Shield: Focus for 4 seconds." },
+        { "slot": "a4", "note": "CORVAK!: the next King's Shield can taunt again." }
+      ],
+      "status": "inference",
+      "sources": ["wiki-kings-echo", "artix-kings-echo"],
+      "note": "Our reading of the skill text: King's Shield can't taunt again until CORVAK! is used, so a taunt loop alternates the two. The Solaris rotations below keep the same order but put other skills between them."
+    },
+    {
+      "id": "full-damage",
+      "label": "Full damage",
+      "repeat": true,
+      "steps": [
+        { "slot": "a1" },
+        { "slot": "a2", "times": 8, "note": "Bolt of Authority eight times, for the stacks." },
+        { "slot": "a4" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-kings-echo"],
+      "note": "Solaris: 2, 3 eight times, 5, repeat."
+    },
+    {
+      "id": "defensive",
+      "label": "Defensive",
+      "repeat": true,
+      "steps": [
+        { "slot": "a3" },
+        { "slot": "a1" },
+        { "slot": "a2", "times": 8 },
+        { "slot": "a4" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-kings-echo"],
+      "note": "Solaris: 4, 2, 3 eight times, 5, repeat."
+    },
+    {
+      "id": "full-defense",
+      "label": "Full defense",
+      "repeat": true,
+      "steps": [
+        { "slot": "a3" },
+        { "slot": "a1" },
+        { "slot": "a2", "times": 2 },
+        { "slot": "a3" },
+        { "slot": "a1" },
+        { "slot": "a2", "times": 2 },
+        { "slot": "a4" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-kings-echo"],
+      "note": "Solaris: 4, 2, 3 twice, 4, 2, 3 twice, 5, repeat. The second King's Shield comes before CORVAK!, so by our reading of the skill text it shields but doesn't taunt."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+name: Item request
+description: Ask for an item to be added to the wiki crawl, so its goal tree can be built.
+labels: [item request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The crawler reads the AQW Wiki in order: the most-farmed items first, then niche items, then requests. Requests are added to `data/crawl/requests.yaml`.
+  - type: input
+    id: page
+    attributes:
+      label: Wiki page
+      description: The item's page on the AQW Wiki, for example https://aqwwiki.wikidot.com/void-aura. Use the item's own page, not a page listing several items with the same name.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why you want it (optional)
+      description: For example, the farm you're on or the class it's for.
+  - type: input
+    id: credit
+    attributes:
+      label: Credit
+      description: The name to credit for the request. Leave empty to use your GitHub name, or write "none".

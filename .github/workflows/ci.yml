@@ -1,0 +1,114 @@
+name: CI
+
+# Changes to the wiki, images or Markdown alone don't need a build. Nothing
+# compiled reads them; the sample timeline the tests read is under
+# docs/samples and isn't a .md file.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/wiki/**"
+      - "docs/img/**"
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "docs/wiki/**"
+      - "docs/img/**"
+      - "**.md"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # Full debug info makes each GPUI binary large enough that the Linux
+  # linker can run out of room on the runner. Line tables are enough here.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_TEST_DEBUG: line-tables-only
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --all --check
+
+  # Fast check for data-only changes: the Ultra cards and class files parse
+  # and follow the source rules. Needs none of the GPUI packages.
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: data
+      - name: Data checks
+        run: cargo test -p battlebook-core --test bundled_data --test bundled_classes
+
+  # Waits for fmt so a formatting slip fails in seconds, not after a build.
+  # On Windows it builds with the testbuild profile and uploads the test
+  # programs, so every passing run is also a Windows test build.
+  build-test:
+    name: build and test (${{ matrix.os }})
+    needs: fmt
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            profile: dev
+          - os: windows-latest
+            profile: testbuild
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Linux packages for GPUI
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig-dev libfreetype-dev
+      - run: rustup show active-toolchain || rustup toolchain install
+      # Keyed by profile: an exact hit on an older key is restored but never
+      # saved again, so a build in a new profile would start cold every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.profile }}
+      # --all-features turns on the app's live feature, so the Record session
+      # panel and the live feed are checked, tested and in the test build.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Build
+        run: cargo build --workspace --all-features --profile ${{ matrix.profile }}
+      - name: Test
+        run: cargo test --workspace --all-features --profile ${{ matrix.profile }}
+      - name: Package test programs
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          out=target/testbuild
+          mkdir -p app overlay
+          cp $out/battlebook.exe LICENSE app/
+          mkdir -p app/fonts && cp crates/app/assets/fonts/*-OFL.txt app/fonts/
+          cp docs/test-builds/app.txt app/README.txt
+          cp $out/battlebook-overlay-test.exe LICENSE overlay/
+          cp docs/test-builds/overlay.txt overlay/README.txt
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: battlebook-windows
+          path: app/
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: battlebook-overlay-test-windows
+          path: overlay/
+          retention-days: 14

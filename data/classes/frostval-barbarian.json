@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "frostval-barbarian",
+  "name": "Frostval Barbarian",
+  "aliases": ["FB"],
+  "sources": [
+    {
+      "id": "wiki-frostval-barbarian",
+      "title": "AQW Wiki: Frostval Barbarian (0 AC)",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/frostval-barbarian-0-ac",
+      "as_of": "2026-10-13",
+      "note": "The wiki has a page for the 0 AC and the AC version. This file follows the 0 AC page."
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says Frostval Barbarian no longer taunts."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Barbaric Strike",
+      "cooldown_seconds": 2.75,
+      "status": "unconfirmed",
+      "sources": ["wiki-frostval-barbarian"]
+    },
+    {
+      "slot": "a1",
+      "name": "Winter's Depress",
+      "cooldown_seconds": 5,
+      "status": "unconfirmed",
+      "sources": ["wiki-frostval-barbarian"]
+    },
+    {
+      "slot": "a2",
+      "name": "Frostval Gifts",
+      "cooldown_seconds": 5,
+      "status": "unconfirmed",
+      "sources": ["wiki-frostval-barbarian"]
+    },
+    {
+      "slot": "a3",
+      "name": "Silver Thaw/Maw/Jaw",
+      "cooldown_seconds": 8,
+      "status": "unconfirmed",
+      "sources": ["wiki-frostval-barbarian"]
+    },
+    {
+      "slot": "a4",
+      "name": "Enrage",
+      "cooldown_seconds": 5,
+      "status": "unconfirmed",
+      "sources": ["wiki-frostval-barbarian"],
+      "note": "A damage skill, not the Scroll of Enrage."
+    }
+  ],
+  "taunt": {
+    "applies": false,
+    "status": "confirmed",
+    "sources": ["wiki-frostval-barbarian", "maintainer"],
+    "note": "Older taunt lists still name this class. Its wiki page lists no Focus on any skill and links a class update from 2024-12-06."
+  }
+}

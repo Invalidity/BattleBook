@@ -1,0 +1,30 @@
+[package]
+name = "battlebook-crawler"
+description = "BattleBook's AQW Wiki crawler: slow, cached, resumable, single-threaded"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "battlebook_crawler"
+path = "src/lib.rs"
+
+[[bin]]
+name = "battlebook-crawler"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+# The SQLite library is compiled in, so the crawler needs nothing installed.
+rusqlite = { version = "0.44", features = ["bundled"] }
+scraper = "0.29"
+# The tree type scraper's documents are made of.
+ego-tree = "0.11"
+# Blocking HTTP with rustls. The platform verifier trusts the system's
+# certificate store, so the crawler works behind proxies that the OS trusts.
+ureq = { version = "3", features = ["platform-verifier"] }

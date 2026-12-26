@@ -1,0 +1,10 @@
+# Items players asked for, crawled after everything in seeds.yaml. Add one
+# per item request issue:
+#
+#   - slug: void-aura                 # the end of the item's wiki address
+#     requested_by: someone           # the name to credit, or leave it out
+#     note: issue #123                # optional
+#
+# `cargo test -p battlebook-crawler` checks the file.
+
+requests: []

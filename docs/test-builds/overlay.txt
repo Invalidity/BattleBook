@@ -1,0 +1,11 @@
+BattleBook overlay test
+
+Opens a see-through overlay with test callouts (not a real fight)
+and a control window. The console window shows any errors.
+
+1. Is the overlay see-through around its panel?
+2. Press Lock. Do clicks on the overlay reach the window underneath?
+3. After Lock, is the overlay still visible and still counting down?
+If Lock hides the overlay, press Unlock, then Lock (second way).
+
+It doesn't read or touch the game.

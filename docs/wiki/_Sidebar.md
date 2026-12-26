@@ -1,0 +1,17 @@
+**BattleBook**
+
+- [Home](Home.md)
+- [Installing](Installing.md)
+- [Building from source](Building-from-source.md)
+- [Reading the Ultra cards](Ultra-cards.md)
+- [Fair play](Fair-play.md)
+- [Privacy](Privacy.md)
+- [Made with AI](Made-with-AI.md)
+- [Roadmap](Roadmap.md)
+- [Wiki crawler](Wiki-crawler.md)
+- [Overlay plan](Overlay-plan.md)
+- [Live capture plan](Live-capture-plan.md)
+- [Project layout](Project-layout.md)
+- [Ultra data format](Ultra-data-format.md)
+- [Class rotation format](Class-rotation-format.md)
+- [Releasing](Releasing.md)

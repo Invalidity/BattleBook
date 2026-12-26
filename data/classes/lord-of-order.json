@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "lord-of-order",
+  "name": "Lord of Order",
+  "aliases": ["LoO"],
+  "sources": [
+    {
+      "id": "wiki-lord-of-order",
+      "title": "AQW Wiki: Lord Of Order (0 AC)",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/lord-of-order-0-ac",
+      "as_of": "2026-09-26",
+      "note": "The wiki has pages for the 0 AC, AC and quest versions. This file follows the 0 AC page."
+    },
+    {
+      "id": "solaris-class-lord-of-order",
+      "title": "Solaris guild guides: Lord of Order",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/lord-of-order",
+      "as_of": "2026-12-15",
+      "note": "The guide names no writer and credits no videos."
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says Lord of Order taunts with a Scroll of Enrage."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Strike of Order",
+      "cooldown_seconds": 2,
+      "status": "unconfirmed",
+      "sources": ["wiki-lord-of-order"]
+    },
+    {
+      "slot": "a1",
+      "name": "Harmony",
+      "cooldown_seconds": 8,
+      "status": "unconfirmed",
+      "sources": ["wiki-lord-of-order"],
+      "note": "Party stat buff (Empowerment)."
+    },
+    {
+      "slot": "a2",
+      "name": "Ordinance",
+      "cooldown_seconds": 16,
+      "status": "unconfirmed",
+      "sources": ["wiki-lord-of-order"],
+      "note": "Cleanses and heals the party, and raises its damage (Resurgence)."
+    },
+    {
+      "slot": "a3",
+      "name": "Axiom",
+      "cooldown_seconds": 8,
+      "status": "unconfirmed",
+      "sources": ["wiki-lord-of-order"],
+      "note": "Party haste, hit chance and crit damage (Clarity)."
+    },
+    {
+      "slot": "a4",
+      "name": "Blessing of Order",
+      "cooldown_seconds": 8,
+      "status": "unconfirmed",
+      "sources": ["wiki-lord-of-order"],
+      "note": "Applies Quixotic, which stops the target's damage for 4 seconds, then Stability, which blocks Quixotic again for 25 seconds."
+    }
+  ],
+  "rotations": [
+    {
+      "id": "spam",
+      "label": "Main rotation",
+      "any_order": true,
+      "repeat": true,
+      "steps": [
+        { "slot": "a1" },
+        { "slot": "a2" },
+        { "slot": "a3" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-lord-of-order"],
+      "note": "Solaris says to just spam, and to time skill 5 (Blessing of Order) for the boss attacks you need to survive, so it isn't in the steps."
+    }
+  ],
+  "notes": [
+    {
+      "text": "Save Blessing of Order (skill 5) for the boss hits that need it, such as on Ultra Darkon and Ultra Speaker; their cards say when.",
+      "status": "unconfirmed",
+      "sources": ["solaris-class-lord-of-order"]
+    },
+    {
+      "text": "None of its skills applies Focus, so when a fight gives this class a taunt job it taunts with a Scroll of Enrage in the consumable slot (i1).",
+      "status": "confirmed",
+      "sources": ["wiki-lord-of-order", "maintainer"],
+      "note": "The wiki lists no Focus on any of its skills; the maintainer's play notes (Dec 2026) say it taunts with a Scroll of Enrage."
+    }
+  ]
+}

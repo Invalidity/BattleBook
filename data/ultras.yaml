@@ -1,0 +1,1568 @@
+# BattleBook Ultra mechanics cards
+#
+# License: CC BY-SA 3.0 (see docs/DATA_LICENSE.md). Mechanics are restated in
+# our own words from the sources listed below; follow each link for the original.
+#
+# status values:
+#   confirmed    two or more independent sources agree
+#   disputed     sources disagree; the text gives each version with its source
+#   unconfirmed  one source only, or a detail no second source checks
+#   inference    our own reading of the data; no guide says it
+#
+# Last fact-check: 2026-12-15 (all Solaris Ultra guides added; video makers credited;
+# Engineer, Tyndarius, Drakath, Grim Challenge and Nulgath disputes settled with the
+# maintainer's play notes and the AQW Wiki).
+
+schema: 1
+license: CC-BY-SA-3.0
+
+sources:
+  - id: wiki-speaker
+    title: "AQW Wiki: The First Speaker"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/the-first-speaker"
+  - id: wiki-darkon
+    title: "AQW Wiki: Darkon the Conductor"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/darkon-the-conductor"
+  - id: aqwhub-speaker
+    title: "AQWHub: Ultra Speaker guide"
+    author: AQWHub
+    url: "https://www.aqwhub.com/ultra-guides/ultra-speaker/"
+  - id: aqwhub-astravia
+    title: "AQWHub: Astravia Ultras guide"
+    author: AQWHub
+    url: "https://www.aqwhub.com/ultra-guides/astravia-ultras/"
+  - id: nandixer-speaker
+    title: "Nandixer: Ultra Malgor (The First Speaker) guide"
+    author: Nandixer
+    url: "https://nandixer.github.io/malgor/"
+    as_of: "2023-04-29"
+  - id: aqwg
+    title: "AQWG: Ultra Bosses"
+    author: AQWG
+    url: "https://sites.google.com/view/aqwg-net/ultra-bosses"
+  - id: sheet
+    title: "Simplified bosses guide"
+    author: Batata-Sofi
+    author_url: "https://www.reddit.com/user/Batata-Sofi/"
+    url: "https://docs.google.com/spreadsheets/d/1WMSUlDwKUSnpg6x0ueP_6pDwxMzMM3Mc5ox3oHqK6OU/edit"
+    as_of: "2026-12-12"
+  - id: artix-speaker
+    title: "Artix design notes: Ultra Speaker"
+    author: Artix Entertainment
+    url: "https://www.aq.com/gamedesignnotes/aqw-24mar23-malgorultraboss-9135"
+  - id: artix-darkon
+    title: "Artix release post: Ultra Darkon"
+    author: Artix Entertainment
+    url: "https://artix.com/posts/aqw-1jul22-ultradarkon"
+  - id: solaris-speaker
+    title: "Solaris guild guides: Ultra Speaker"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultraspeaker"
+    as_of: "2026-12-14"
+    video_credits: [Arturia, GXNE]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-darkon
+    title: "Solaris guild guides: Ultra Darkon"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultradarkon"
+    as_of: "2026-12-14"
+    video_credits: [MrGoon, Ricochet, Palang R]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-dage
+    title: "Solaris guild guides: Ultra Dage"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultradage"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon, Wahzzers, Fam, AqwThrowAway]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-nulgath
+    title: "Solaris guild guides: Ultra Nulgath"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultranulgath"
+    as_of: "2026-12-15"
+    video_credits: [Zeb, MrGoon]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-gramiel
+    title: "Solaris guild guides: Ultra Gramiel"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultragramiel"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon, Wahzzers]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-drago
+    title: "Solaris guild guides: Ultra Drago"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/ultradrago"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon, Ricochet]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-drakath
+    title: "Solaris guild guides: Champion Drakath"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/championdrakath"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon, ClickBait, Guslocks]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-grim
+    title: "Solaris guild guides: Grim Challenge (Mechabinky & Raxborg 2.0)"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-weeklies/grimchallenge"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-tyndarius
+    title: "Solaris guild guides: Ultra Tyndarius"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/ultratyndarius"
+    as_of: "2026-12-15"
+    video_credits: [FAM]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-timeinn
+    title: "Solaris guild guides: Time Inn (Ultra Ezrajal, Warden, Engineer)"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/timeinn"
+    as_of: "2026-12-15"
+    video_credits: [winds]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-aeacus
+    title: "Solaris guild guides: Ultra Aeacus"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/ultra-aeacus"
+    as_of: "2026-12-15"
+    video_credits: [Oshane]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-vordred
+    title: "Solaris guild guides: Ultra Vordred"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/ultra-vordred"
+    as_of: "2026-12-15"
+    video_credits: [Vinicius Scalcon]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-apexazalith
+    title: "Solaris guild guides: Apex Azalith"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/apexazalith"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-astralshrine
+    title: "Solaris guild guides: Astral Shrine"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/astralshrine"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-kathool
+    title: "Solaris guild guides: Kathool Depths"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/kathooldepths"
+    as_of: "2026-12-15"
+    video_credits: [MrGoon]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-templeshrine
+    title: "Solaris guild guides: Temple Shrine"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/templeshrine"
+    as_of: "2026-12-15"
+    video_credits: [Mr Flames]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-originul
+    title: "Solaris guild guides: Originul (Void Flibbi, Nightbane, Xyfrag)"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/originul"
+    as_of: "2026-12-15"
+    video_credits: [Mr Flames]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-trigoras
+    title: "Solaris guild guides: Ancient Trigoras"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/ancient-trigoras"
+    as_of: "2026-12-15"
+    video_credits: [Team AoS]
+    note: "The guide text names no writer. The page credits the channel above for its video."
+  - id: solaris-kraken
+    title: "Solaris guild guides: Chaos Kraken"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/chaos-kraken"
+    as_of: "2026-12-15"
+    video_credits: [Ace Of Spade Clan]
+    note: "The guide text names no writer. The page credits the channel above for its video."
+  - id: solaris-deimos
+    title: "Solaris guild guides: Devastator Deimos"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/devastator-deimos"
+    as_of: "2026-12-15"
+    video_credits: [Azaroth Thesergal, Bruh Moment]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-graveclaw
+    title: "Solaris guild guides: Graveclaw the Destroyer"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/graveclaw-the-destroyer"
+    as_of: "2026-12-15"
+    video_credits: [ObakastaHOK, Ayayaaaa]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-lichlord
+    title: "Solaris guild guides: Legion Lich Lord"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/legion-lich-lord"
+    as_of: "2026-12-15"
+    video_credits: [MinatoGaming]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-beast
+    title: "Solaris guild guides: The Beast"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/the-beast"
+    as_of: "2026-12-15"
+    video_credits: [ZacAQW]
+    note: "The guide text names no writer. The page credits the person above for its video."
+  - id: solaris-nerfkitten
+    title: "Solaris guild guides: Void Nerfkitten"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/voidnerfkitten"
+    as_of: "2026-12-15"
+    video_credits: [FAM, Kttyy ZE]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: solaris-icewing
+    title: "Solaris guild guides: Warlord Icewing"
+    author: Solaris guild
+    url: "https://solarisaqw.lol/guides/ultra-dailies/warlord-icewing"
+    as_of: "2026-12-15"
+    video_credits: [TXRX, Alphae, Northcola, Marky Ed]
+    note: "The guide text names no writer. The page credits the people above for its videos."
+  - id: wiki-dage
+    title: "AQW Wiki: Dage the Dark Lord"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/dage-the-dark-lord"
+  - id: wiki-ultranulgath
+    title: "AQW Wiki: Ultra Nulgath (location)"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/ultra-nulgath"
+  - id: wiki-gramiel
+    title: "AQW Wiki: Gramiel the Graceful"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/gramiel-the-graceful"
+  - id: wiki-drago
+    title: "AQW Wiki: King Drago (monster)"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/king-drago-monster"
+  - id: wiki-drakath
+    title: "AQW Wiki: Champion Drakath (monster)"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/champion-drakath-monster"
+  - id: wiki-binky
+    title: "AQW Wiki: Mechabinky & Raxborg 2.0"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/mechabinky-raxborg-2-0"
+  - id: wiki-timeinn
+    title: "AQW Wiki: Inn at the Edge of Time"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/inn-at-the-edge-of-time"
+  - id: wiki-engineer
+    title: "AQW Wiki: Ultra Engineer (monster)"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/ultra-engineer-monster"
+  - id: wiki-attackdrone
+    title: "AQW Wiki: Attack Drone"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/attack-drone"
+  - id: wiki-defensedrone
+    title: "AQW Wiki: Defense Drone"
+    author: AQW Wiki contributors
+    url: "https://aqwwiki.wikidot.com/defense-drone"
+  - id: maintainer
+    title: "BattleBook maintainer's play notes"
+    author: Invalidity
+    url: "https://github.com/Invalidity"
+    as_of: "2026-12-15"
+  - id: aqwhub-dage
+    title: "AQWHub: Ultra Dage guide"
+    author: AQWHub
+    url: "https://www.aqwhub.com/ultra-guides/ultra-dage/"
+  - id: aqwhub-nulgath
+    title: "AQWHub: Ultra Nulgath guide"
+    author: AQWHub
+    url: "https://www.aqwhub.com/ultra-guides/ultra-nulgath/"
+  - id: aqwhub-dailies
+    title: "AQWHub: Weekly and Daily Guides"
+    author: AQWHub
+    url: "https://www.aqwhub.com/other-guides/weeklies-and-dailies/"
+
+ultras:
+  - id: ultraspeaker
+    name: The First Speaker
+    short_name: Ultra Speaker
+    join: ultraspeaker
+    reset: weekly
+    hp: 10000000
+    reward: 5 Insignia toward the Goddess of War set and the Dauntless forge trait
+    facts:
+      - kind: stat
+        text: "10,000,000 HP. Boss Shield cuts any hit above 150,000. Can't be stunned."
+        status: unconfirmed
+        sources: [wiki-speaker]
+      - kind: stat
+        text: "Vindication: Speaker gains +30% defense each time it kills a player."
+        status: unconfirmed
+        sources: [wiki-speaker]
+      - kind: ability
+        text: "Auto-attack (Shadowflame Slash) stacks Corruption and Somber with no cap, each lowering damage and defense."
+        status: confirmed
+        sources: [wiki-speaker, nandixer-speaker, sheet]
+      - kind: ability
+        text: "Truth (Magia Draw, then Magia Burn) is a magic hit plus a debuff that makes the next Truth hit harder. Taunt it."
+        status: confirmed
+        sources: [wiki-speaker, nandixer-speaker, sheet, artix-speaker]
+      - kind: ability
+        text: "Listen (Energy Draw, then Stasis Field) stuns for 6 seconds. Taunt it."
+        status: confirmed
+        sources: [wiki-speaker, nandixer-speaker, sheet, artix-speaker]
+      - kind: ability
+        text: "Zone (Power Split, then Equalize) kills anyone in it who is stunned or carrying Truth, hits harder for each extra player standing in it, and clears auto-attack stacks."
+        status: confirmed
+        sources: [wiki-speaker, nandixer-speaker, sheet]
+      - kind: ability
+        text: "Zone also heals Speaker; LR's Decay stops the heal."
+        status: unconfirmed
+        sources: [wiki-speaker]
+        note: "Open question: the wiki puts the heal on Power Split, about 2s before the zone lands. Whether Decay has to land before then is untested; a probe capture of a run could settle it."
+      - kind: ability
+        text: "Taking a zone gives Sanctity for 45s, which clears auto-attack stacks. A second zone while it's up kills, as does a zone while carrying Truth's debuff (18s) or Listen's stun (6s)."
+        status: unconfirmed
+        sources: [wiki-speaker]
+      - kind: timer
+        text: "Cooldowns: auto-attack 2s, Truth 7s, Listen 12s, Zone 16s."
+        status: unconfirmed
+        sources: [wiki-speaker]
+        note: "Open question: with zones 16s apart and Sanctity lasting 45s, it's unclear how a 2-man rotation fits. A probe capture of a run could settle the real gap between zones."
+      - kind: taunt
+        text: "Only one player stands in each zone."
+        status: confirmed
+        sources: [nandixer-speaker, aqwhub-speaker, sheet]
+      - kind: taunt
+        text: "Nobody takes two Truths in a row. LoO's skill 5 lets one player tank two."
+        status: confirmed
+        sources: [nandixer-speaker, sheet]
+      - kind: taunt
+        text: "You have about 2 seconds after the yellow warning to taunt."
+        status: unconfirmed
+        sources: [aqwhub-speaker]
+      - kind: taunt
+        text: "Zone owners for zones 1 to 4: the sheet has DPS, LR, AP, LoO; AQWHub has LR, AP, LoO, QCM."
+        status: disputed
+        sources: [sheet, aqwhub-speaker]
+        note: "The sheet's Speaker Charts tab writes out full rotations for 4-man, 3-man, 2-man and 3-man with a taunting DPS."
+      - kind: taunt
+        text: "A 3-man taunt with a frail DPS class is the best strategy, since the shorter fight leaves less room for mistakes."
+        status: confirmed
+        sources: [aqwhub-speaker, sheet]
+      - kind: comp
+        text: "Best group: the sheet (Dec 2026) has StoneCrusher, LR, AP and Guardian, with LoO dropped after a nerf; Solaris and older guides build around LoO, LR and AP plus a DPS."
+        status: disputed
+        sources: [sheet, solaris-speaker, nandixer-speaker, aqwg]
+        note: "We couldn't find the Artix post behind the LoO nerf, so its date is unconfirmed."
+      - kind: tip
+        text: "After a wipe, reset if Speaker is above 90% HP."
+        status: unconfirmed
+        sources: [nandixer-speaker]
+      - kind: tip
+        text: "Public rooms: StoneCrusher, LR, AP and any DPS or support, with about 3,000 HP or more each."
+        status: unconfirmed
+        sources: [sheet]
+    comps:
+      - label: "Sheet, Dec 2026"
+        source: sheet
+        slots:
+          - { class: StoneCrusher, enhancements: "Valiance/Fighter, Anima/Absolution" }
+          - { class: LR, enhancements: "Arcana's Concerto/Wizard, Wizard/Lament" }
+          - { class: AP, enhancements: "Praxis/Lucky, Base Forge/Lament" }
+          - { class: Guardian, enhancements: "Ravenous/Lucky, Vim/Lament" }
+      - label: "AQWHub 4-man"
+        source: aqwhub-speaker
+        note: "All four run Fate Tonic and Potent Destruction Elixir."
+        slots:
+          - { class: LR, enhancements: "Arcana, Lucky, Lucky, Vainglory", job: "Decay on zones, taunt" }
+          - { class: AP, enhancements: "Ravenous/Valiance, Lucky, Base Forge, Penitence/Lucky", job: "Heal before zones, taunt" }
+          - { class: LoO, enhancements: "Awe Blast, Lucky, Base Forge, Penitence", job: "Heal after zones, taunt" }
+          - { class: "QCM (or VHL, VDK, SC, CAV)", enhancements: "Ravenous/Valiance, Lucky, Fighter, Penitence", job: "Damage, taunt" }
+      - label: "Solaris"
+        source: solaris-speaker
+        note: "Everyone carries Scrolls of Enrage. Solaris keeps its 3-man and 2-man charts on its Discord."
+        slots:
+          - { class: LoO, enhancements: "Awe Blast, Lucky Base Forge, Penitence" }
+          - { class: LR, enhancements: "Arcana's Concerto, Wizard, Lament" }
+          - { class: AP, enhancements: "Valiance or Praxis, Lucky Base Forge, Penitence" }
+          - { class: "CSS, VDK or King's Echo", enhancements: "Valiance, Ravenous or Arcana's Concerto; Vainglory cape", job: Damage }
+      - label: "Nandixer"
+        source: nandixer-speaker
+        note: "Healer helm on every class, Penitence cape, Valiance weapon, no Forge helms, at most one Awe Blast and one Arcana's Concerto per team. Everyone carries Scrolls of Enrage."
+        slots: []
+
+  - id: ultradarkon
+    name: Darkon the Conductor
+    short_name: Ultra Darkon
+    join: ultradarkon
+    reset: weekly
+    hp: 22222222
+    hard_timer:
+      at_seconds: 270
+      ability: Curtain Call
+    reward: 5 Insignia; needs the Darkon saga finale
+    phases:
+      - { name: Overture, status: confirmed, sources: [wiki-darkon, maintainer] }
+      - { name: Recitative, starts_at_hp: 15555555, status: confirmed, sources: [wiki-darkon, solaris-darkon] }
+      - { name: Aria, starts_at_hp: 4444444, status: confirmed, sources: [wiki-darkon, solaris-darkon] }
+    facts:
+      - kind: stat
+        text: "22,222,222 HP. Boss Shield cuts any hit above 122,222."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: stat
+        text: "Heals 750,000 each time he kills a player (Exeunt)."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: stat
+        text: "Takes +10% damage per stack of The Cycle's End, one stack every 30s, up to 10."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: timer
+        text: "The fight has a hard time limit that wipes the team."
+        status: confirmed
+        sources: [wiki-darkon, sheet]
+      - kind: timer
+        text: "The limit is 4:30: End of the World becomes Curtain Call, true damage to everyone that ignores focus."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: phase
+        text: "Overture, from the start: each Special 1 adds a note (Re to Ti). After Ti comes Do Dusk and his auto-attacks always crit."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: phase
+        text: "Phase 1 auto-attacks cut your hit chance by 50% (doesn't stack)."
+        status: unconfirmed
+        sources: [solaris-darkon]
+      - kind: phase
+        text: "The second phase (Recitative) starts at 70% HP, 15,555,555; the last (Aria) at 20%, 4,444,444."
+        status: confirmed
+        sources: [wiki-darkon, solaris-darkon]
+      - kind: phase
+        text: "At 70% HP, every aura from Overture comes off Darkon and the players, and his crit damage goes up by 500%."
+        status: confirmed
+        sources: [wiki-darkon, maintainer]
+        note: "The maintainer confirms the auras clearing and the buff; the 500% figure is from the wiki only."
+      - kind: phase
+        text: "Recitative: auto-attacks stack haste and crit debuffs; one player taking the same hit three times in a row dies."
+        status: confirmed
+        sources: [wiki-darkon, solaris-darkon]
+      - kind: phase
+        text: "Aria: 10s of near-total dodge, then two 50-second buffs (less damage taken, more damage dealt) that the wiki lists as running together. When they end he deals no damage and takes triple damage."
+        status: unconfirmed
+        sources: [wiki-darkon]
+        note: "We used to say the two buffs cycle one after the other. Neither version is tested; a probe capture of phase 3 could settle it."
+      - kind: phase
+        text: "Aria: auto-attacks hit harder for the first 50 seconds, taunting adds a mana cost debuff, and his nuke leaves an 8-second damage over time."
+        status: unconfirmed
+        sources: [solaris-darkon]
+      - kind: phase
+        text: "How far he heals in the last phase differs: the wiki and Solaris have about 90% (20,000,000 HP); the sheet and the maintainer have a full reset."
+        status: disputed
+        sources: [wiki-darkon, solaris-darkon, sheet, maintainer]
+      - kind: ability
+        text: "Special 1: every 12s, single target, 90% of current HP. Special 2: every 5s, hits up to 4."
+        status: unconfirmed
+        sources: [wiki-darkon]
+      - kind: taunt
+        text: "Taunters: the sheet and Solaris have LoO and LR taunting all fight; AQWHub has LR and SC, LR usually first."
+        status: disputed
+        sources: [sheet, solaris-darkon, aqwhub-astravia]
+      - kind: taunt
+        text: "Swap taunts at each tentacles animation, or every 2 auto-attacks with animations off; loop taunts after he heals."
+        status: unconfirmed
+        sources: [sheet]
+        note: "The maintainer hasn't heard of the tentacles cue."
+      - kind: tip
+        text: "Animations are a shaky cue: he switches them at random. The one steady one is the nuke that hits everyone, about every 5th or 6th attack."
+        status: unconfirmed
+        sources: [maintainer]
+      - kind: taunt
+        text: "Phase 1: two mouth animations (Elegy) mean a stun is coming. Taunt it."
+        status: unconfirmed
+        sources: [solaris-darkon]
+      - kind: taunt
+        text: "Phase 2: taunting the mouth animation clears the haste debuff. Two taunts in a row by one player bring Crit Invert (his crits heal him, your heals hurt), and three kill."
+        status: unconfirmed
+        sources: [solaris-darkon]
+        note: "Our earlier reading, that taunts cover Special 1, didn't hold up against Solaris, so we dropped it."
+      - kind: taunt
+        text: "Taunters take turns; nobody takes two in a row."
+        status: confirmed
+        sources: [sheet, solaris-darkon]
+      - kind: tip
+        text: "Healers don't heal at the same time in phase 2. At low HP his damage goes up and taunters stop looping."
+        status: unconfirmed
+        sources: [solaris-darkon]
+      - kind: comp
+        text: "No Vainglory: with Aria's healing cut, it turns healing into damage."
+        status: confirmed
+        sources: [aqwhub-astravia, sheet]
+      - kind: tip
+        text: "LoO holds skill 5 until Darkon is at about 4.5M HP, then uses it on cooldown."
+        status: unconfirmed
+        sources: [sheet]
+        note: "4.5M is about 20% of his HP, the Aria trigger. That link is our reading."
+      - kind: timer
+        text: "You have about 72 seconds to push him to 70%. After that he starts one-shotting players."
+        status: confirmed
+        sources: [solaris-darkon, wiki-darkon]
+        note: "Solaris states 72 seconds. The wiki's six notes at one Special 1 every 12s give the same. We had guessed 84 seconds before."
+      - kind: tip
+        text: "Standard group: LoO and LR, a healer (StoneCrusher or PCM) and a DPS."
+        status: confirmed
+        sources: [sheet, solaris-darkon]
+        note: "The sheet gives this one for public rooms."
+    comps:
+      - label: "Sheet, Dec 2026"
+        source: sheet
+        note: "The second healer runs Potent Honor for the last phase."
+        slots:
+          - { class: LoO, enhancements: "Lucky Awe Blast/Lucky, Base Forge/Absolution" }
+          - { class: LR, enhancements: "Ravenous/Wizard, Pneuma/Lament" }
+          - { class: PCM, enhancements: "Lacerate/Fighter, Vim/Fighter" }
+          - { class: CSH, enhancements: "Arcana's Concerto/Lucky, Examen/Base Forge" }
+      - label: "Solaris"
+        source: solaris-darkon
+        note: "LoO and LR are a must. Other healers Solaris lists: AP, Frostval Barbarian, Paladin Chrono. Other DPS: Guardian, PhCM."
+        slots:
+          - { class: LoO, enhancements: "Awe Blast, Lucky, Base Forge, Absolution" }
+          - { class: LR, enhancements: "Arcana's Concerto, Wizard, Pneuma, Lament" }
+          - { class: "PCM or StoneCrusher", job: Healer }
+          - { class: "AI, K.E, CSS or LC", job: Damage }
+      - label: "AQWHub"
+        source: aqwhub-astravia
+        slots:
+          - { class: LoO, enhancements: "Awe Blast, Forge, Absolution", job: Support }
+          - { class: LR, enhancements: "Arcana, Wizard, Lament", job: "Taunt 1" }
+          - { class: SC, enhancements: "Valiance, Fighter, Anima (or Forge, Absolution)", job: "Taunt 2" }
+          - { class: LC, enhancements: "Praxis, Wizard, Wizard, Wizard", job: Damage }
+
+  - id: ultradage
+    name: Dage the Dark Lord
+    short_name: Ultra Dage
+    join: ultradage
+    reset: weekly
+    hp: 6500000
+    reward: Weekly Insignia
+    facts:
+      - kind: stat
+        text: "6,500,000 HP. Boss Shield cuts any hit above 150,000. Can't be stunned."
+        status: unconfirmed
+        sources: [wiki-dage]
+      - kind: stat
+        text: "Heals 500,000 each time he kills a player."
+        status: confirmed
+        sources: [wiki-dage, aqwg, aqwhub-dage]
+        note: "AQWHub adds that this count resets after 3 deaths."
+      - kind: ability
+        text: "Noxious Decay turns direct heals and heals over time into damage. Life steal still heals, so the guides use Health Vamp."
+        status: confirmed
+        sources: [wiki-dage, aqwg, aqwhub-dage, solaris-dage]
+      - kind: ability
+        text: "Zone Strike: every 15s a circle on the left or right lights up and you have about 3s to stand in it. Inside it you take only a fifth of the hit."
+        status: confirmed
+        sources: [wiki-dage, aqwg, aqwhub-dage, solaris-dage]
+        note: "The 20% figure is the wiki's; the others only say to move."
+      - kind: timer
+        text: "Every 60s he spends 10s summoning Legion Mages, then casts Energy Blast. Each player it hits lowers his defense by 30% for 20s."
+        status: confirmed
+        sources: [wiki-dage, aqwg]
+      - kind: tip
+        text: "The Legion Mages charge leaves about 3s without Decay, the one safe time to heal."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: taunt
+        text: "CaV loop-taunts Dage (its Cycle, skill 3, with a Scroll of Enrage)."
+        status: confirmed
+        sources: [solaris-dage, aqwhub-dage]
+      - kind: tip
+        text: "CaV skips skill 4, a heal over time, unless it runs Dauntless."
+        status: confirmed
+        sources: [solaris-dage, aqwhub-dage]
+      - kind: tip
+        text: "Without Dauntless, VDK and LDK skip skill 3 too. No SC; if one must come, it never uses skill 4."
+        status: unconfirmed
+        sources: [solaris-dage]
+    comps:
+      - label: "AQWHub (safest)"
+        source: aqwhub-dage
+        slots:
+          - { class: CaV, enhancements: "Health Vamp, or Dauntless/Anima/Vainglory", job: "Loop taunt" }
+          - { class: LDK, enhancements: "Valiance, or Dauntless/Anima/Vainglory", job: "Decay, loop skill 5" }
+          - { class: LoO, enhancements: "Health Vamp/Forge/Vainglory", job: "Buffs, no heal" }
+          - { class: AP, enhancements: "Health Vamp/Forge/Vainglory", job: "Debuff, no heal" }
+      - label: "AQWG"
+        source: aqwg
+        slots:
+          - { class: CaV, job: "Taunt and damage" }
+          - { class: LDK, job: "Group damage and Decay" }
+          - { class: LoO, job: "Support, Quixotic" }
+          - { class: AP, job: "Support, timed heals" }
+      - label: "Solaris"
+        source: solaris-dage
+        note: "Solaris gives gear for these classes rather than one fixed line-up. Swap the cape to Penitence."
+        slots:
+          - { class: "CaV, VDK, LDK or QCM", enhancements: "Dauntless or Health Vamp, Lucky" }
+          - { class: LoO, enhancements: "Health Vamp, Wizard, Wizard, Healer or Penitence" }
+
+  - id: ultranulgath
+    name: Nulgath the Archfiend
+    short_name: Ultra Nulgath
+    join: ultranulgath
+    reset: weekly
+    hp: 10000000
+    reward: Weekly Insignia
+    facts:
+      - kind: stat
+        text: "10,000,000 HP. The Overfiend Blade beside him has 1,000,000."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: stat
+        text: "Room of 4. Level 80 and up only."
+        status: unconfirmed
+        sources: [wiki-ultranulgath]
+      - kind: timer
+        text: "The Overfiend Blade nukes the room every 45s while it's alive."
+        status: confirmed
+        sources: [aqwg, aqwhub-nulgath]
+        note: "The maintainer puts the start of the Blade's nuke phase at about 40s."
+      - kind: ability
+        text: "Each Blade kill gives Nulgath a lasting damage boost, so kill it as few times as you can, just before it would nuke."
+        status: confirmed
+        sources: [aqwg, aqwhub-nulgath]
+      - kind: taunt
+        text: "Two taunters loop on Nulgath. One taunts 6s after the team starts hitting; the other taunts on the 'Behold the power of the Abyss' cue."
+        status: confirmed
+        sources: [aqwg, solaris-nulgath]
+        note: "Solaris gives LoO the first taunt (every 6s cycle, not the Behold hit) and LR the Behold hit, when yellow 'Behold' text shows."
+      - kind: ability
+        text: "Contracts stack in order: Frailty, Despair, Stagnation, 10s each. Rotating taunters stops them stacking on one player."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: tip
+        text: "Best way: skip the Blade. A proper group kills Nulgath before the Blade starts its nuke phase."
+        status: confirmed
+        sources: [solaris-nulgath, maintainer]
+      - kind: tip
+        text: "Older way, common in public rooms: loop taunts on Nulgath and kill the Blade. It's worse, because every Blade kill buffs Nulgath."
+        status: confirmed
+        sources: [aqwhub-nulgath, maintainer]
+        note: "AQWHub has the DPS switch to the Blade if it's still up 30s in."
+      - kind: tip
+        text: "Two DoT, LR and LoO works without paid classes."
+        status: confirmed
+        sources: [solaris-nulgath, aqwhub-nulgath]
+    comps:
+      - label: "Solaris (fastest)"
+        source: solaris-nulgath
+        slots:
+          - { class: CSS, job: Damage }
+          - { class: VDK, job: Damage }
+          - { class: LR, job: "Taunt (Behold)" }
+          - { class: LoO, job: "Taunt" }
+      - label: "Solaris (free to play)"
+        source: solaris-nulgath
+        note: "DoT rotation: 2, 3, 5, 3, 4, 3. Another option: DoT, LR, AP, LoO."
+        slots:
+          - { class: DoT, job: Damage }
+          - { class: DoT, job: Damage }
+          - { class: LR, job: Taunt }
+          - { class: LoO, job: Taunt }
+      - label: "AQWHub"
+        source: aqwhub-nulgath
+        slots:
+          - { class: DoT, enhancements: "Elysium/Wizard/Vainglory", job: "Hit Nulgath" }
+          - { class: DoT, enhancements: "Elysium/Wizard/Vainglory", job: "Hit Nulgath" }
+          - { class: LR, enhancements: "Arcana's Concerto/Wizard/Vainglory", job: "Loop taunt with LoO" }
+          - { class: LoO, enhancements: "Awe Blast/Forge/Absolution", job: "Loop taunt with LR" }
+
+  - id: ultragramiel
+    name: Gramiel the Graceful
+    short_name: Ultra Gramiel
+    join: ultragramiel
+    reset: weekly
+    hp: 7500000
+    reward: Weekly Insignia
+    facts:
+      - kind: stat
+        text: "7,500,000 HP. Can't be stunned. Heals 750,000 and gains 20% damage each time a player dies."
+        status: unconfirmed
+        sources: [wiki-gramiel]
+      - kind: phase
+        text: "Phase 1: two Grace Crystals. Gramiel shrugs off almost all damage until both are down."
+        status: confirmed
+        sources: [wiki-gramiel, solaris-gramiel]
+        note: "The wiki: at most 1 damage per hit in phase 1."
+      - kind: taunt
+        text: "Phase 1: two players per crystal take turns taunting its shield-breaking attack (for example LR and SC left, LoO and Shaman right)."
+        status: unconfirmed
+        sources: [solaris-gramiel]
+      - kind: tip
+        text: "On 'break his guard', everyone hits Gramiel in the middle. LR holds Decay (skill 2) in phase 1; the Shaman stacks skill 5."
+        status: unconfirmed
+        sources: [solaris-gramiel]
+      - kind: phase
+        text: "He turns invulnerable for a moment at 70%, 40% and 10% HP (5.25M, 3M and 750K)."
+        status: confirmed
+        sources: [wiki-gramiel, solaris-gramiel]
+        note: "Solaris writes the first mark as 5.2M."
+      - kind: taunt
+        text: "Phase 2: wait 4-5s after the crystals fall. On 'YOU DARE CHALLENGE ME' the team taunts in order (LoO, SC, then LR) and pushes to the next mark. No taunts after 750K."
+        status: unconfirmed
+        sources: [solaris-gramiel]
+      - kind: stat
+        text: "Phase 2 Damage Shield cuts any hit above 125,000."
+        status: unconfirmed
+        sources: [wiki-gramiel]
+    comps:
+      - label: "Solaris"
+        source: solaris-gramiel
+        slots:
+          - { class: "Shaman (Arcana Invoker)", job: "Damage, stack skill 5" }
+          - { class: SC, job: "Crystal taunt" }
+          - { class: LR, job: "Crystal taunt" }
+          - { class: LoO, job: "Crystal taunt" }
+
+  - id: ultradrago
+    name: King Drago
+    short_name: Ultra Drago
+    join: ultradrago
+    reset: weekly
+    hard_timer:
+      at_seconds: 180
+      ability: Judged
+    reward: Weekly Insignia
+    facts:
+      - kind: timer
+        text: "About 3 minutes in, he wipes the team: Judgement Day starts 160s into the fight and Judged lands 20s later."
+        status: confirmed
+        sources: [wiki-drago, aqwg]
+      - kind: stat
+        text: "Drago can't be hurt until both guards, Bowmaster Algie and Executioner Dene, are down."
+        status: unconfirmed
+        sources: [wiki-drago]
+        note: "No source we checked gives Drago's or the guards' HP."
+      - kind: tip
+        text: "Kill order: the Bowmaster, then the Executioner, then Drago."
+        status: confirmed
+        sources: [aqwg, solaris-drago]
+      - kind: ability
+        text: "When the Bowmaster dies, the Executioner heals to full."
+        status: unconfirmed
+        sources: [solaris-drago]
+      - kind: taunt
+        text: "LR spam-taunts the Bowmaster. AP and LoO loop taunts on the Executioner: AP taunts, then Seals (skill 4), and nobody breaks the Seal (skill 5) until its aura is nearly gone."
+        status: unconfirmed
+        sources: [solaris-drago]
+      - kind: tip
+        text: "LoO stays on the Executioner and uses Quixotic just before the Bowmaster dies."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: tip
+        text: "Group: CaV, LR, LoO and AP."
+        status: confirmed
+        sources: [aqwg, solaris-drago]
+        note: "Solaris also lists AI or CSS in place of CaV, and a Scroll of Enrage on the boss."
+    comps:
+      - label: "Solaris"
+        source: solaris-drago
+        slots:
+          - { class: LR, job: "Taunt the Bowmaster" }
+          - { class: AP, job: "Taunt and Seal the Executioner" }
+          - { class: LoO, job: "Taunt the Executioner" }
+          - { class: "CaV (or AI, CSS)", job: Damage }
+      - label: "AQWG"
+        source: aqwg
+        slots:
+          - { class: CaV, job: "Taunt and damage" }
+          - { class: LR, job: "Support, group damage" }
+          - { class: LoO, job: "Support, Quixotic" }
+          - { class: AP, job: "Support, timed heals" }
+
+  - id: championdrakath
+    name: Champion Drakath
+    short_name: Champion Drakath
+    join: championdrakath
+    reset: weekly
+    hp: 20000000
+    reward: Weekly Insignia
+    facts:
+      - kind: stat
+        text: "20,000,000 HP. Boss Shield cuts any hit above 75,000. Can't be stunned."
+        status: unconfirmed
+        sources: [wiki-drakath]
+      - kind: taunt
+        text: "He hits the whole team at each 2M HP mark. Taunt just before each mark (around 18.1M, 16.1M and so on), except 10M."
+        status: confirmed
+        sources: [aqwg, solaris-drakath, maintainer]
+        note: "AQWG also skips 2M. Solaris says to taunt about 100-200K above the mark. The maintainer: the point is that only the taunter takes the debuff."
+      - kind: ability
+        text: "His dodge rises 20% per 2M hit, and it stacks. Solaris says from the first mark; the wiki says only for the hits at 8M, 6M and 4M."
+        status: disputed
+        sources: [solaris-drakath, wiki-drakath]
+        note: "Not settled yet. The maintainer thinks the early nukes add damage only, which fits the wiki, but isn't sure."
+      - kind: ability
+        text: "Wiki detail: Chaorruption at each 2M mark down to 12M; Chaos Blast at 8M, 6M and 4M, each adding 50% damage and 20% dodge to him, stacking."
+        status: unconfirmed
+        sources: [wiki-drakath]
+      - kind: phase
+        text: "At 10M he gains 60% dodge and 100% haste."
+        status: unconfirmed
+        sources: [wiki-drakath]
+      - kind: phase
+        text: "At 2M he channels a meteor for 20s while taking far more damage. The wiki says anyone left standing when it lands dies anyway, so finish him during the channel."
+        status: unconfirmed
+        sources: [wiki-drakath, maintainer]
+        note: "The maintainer recalls it as a charge phase with no debuff, only the instant kill if he isn't finished in time."
+      - kind: taunt
+        text: "4M may need no taunt either: Solaris's fastest group skips 4.2M, and a group that gets this far has usually secured the kill."
+        status: unconfirmed
+        sources: [solaris-drakath, maintainer]
+        note: "The wiki still lists a Chaos Blast at 4M. The maintainer thinks skipping it is possible but isn't sure."
+      - kind: tip
+        text: "Reset after a missed taunt. Missing even one or two early ones tends to wipe or stall the group later."
+        status: confirmed
+        sources: [solaris-drakath, maintainer]
+    comps:
+      - label: "Solaris (safe)"
+        source: solaris-drakath
+        slots:
+          - { class: LoO }
+          - { class: CS }
+          - { class: LR, job: "Solo taunter" }
+          - { class: SC }
+      - label: "Solaris (medium)"
+        source: solaris-drakath
+        slots:
+          - { class: LoO }
+          - { class: AP }
+          - { class: KE, job: "Taunt with skill 4 after skill 5" }
+          - { class: SC }
+      - label: "Solaris (fast)"
+        source: solaris-drakath
+        slots:
+          - { class: LoO }
+          - { class: PCM, job: "Taunt at 18.2M, 14.2M, 8.2M, 6.2M" }
+          - { class: CSS, job: Damage }
+          - { class: LR, job: "Taunt at 16.2M, 12.2M" }
+      - label: "AQWG"
+        source: aqwg
+        note: "AQWG says 7 Scrolls of Enrage if you taunt with them."
+        slots:
+          - { class: VHL, job: Damage }
+          - { class: StoneCrusher, job: "Support, group damage" }
+          - { class: LoO, job: "Taunt and support" }
+          - { class: AP, job: "Support, timed heals" }
+
+  - id: grimchallenge
+    name: Mechabinky & Raxborg 2.0
+    short_name: Grim Challenge
+    join: grimchallenge
+    reset: weekly
+    hp: 50000000
+    facts:
+      - kind: stat
+        text: "50,000,000 HP, with a new mechanic every 5M (10%)."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: stat
+        text: "Boss Shield cuts any hit above 200,000. Can't be stunned. Heals 1,000,000 each time it kills a player."
+        status: unconfirmed
+        sources: [wiki-binky]
+      - kind: ability
+        text: "It locks the last skill you used. Lock the skills you won't need before the fight."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+        note: "Solaris locks them at /join ultraezrajal or /join binky."
+      - kind: ability
+        text: "Opening hit: Devastator Beam, 1,350 to 9,500 split across the party. Wait for it before attacking."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "45M: heals turn into damage for a moment."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "40M: Meow. Taunt it."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "35M: BLEEECH. Taunt it."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "30M: a hit drops everyone to 1 HP. Heal right after."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "25M: it enrages, doubling its damage and making every skill crit."
+        status: unconfirmed
+        sources: [wiki-binky]
+      - kind: phase
+        text: "20M: Drakath's Unleashed Chaos (60% dodge, 100% haste). Go all in on damage."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "15M: Dage's Legion Mages. VDK and LR loop Decay and taunt."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "10M: Kathool's Call of the Sea. Press Vigil 2-3s after 'YOU WILL NOT RESIST'; healers spam heals."
+        status: confirmed
+        sources: [wiki-binky, solaris-grim]
+      - kind: phase
+        text: "5M: a charge phase. The wiki lists Self Destruct, instant death after a 15s charge, so finish it during the charge."
+        status: confirmed
+        sources: [wiki-binky, maintainer]
+        note: "Solaris calls this step a last Drakath phase and says to go all in on damage."
+      - kind: tip
+        text: "15M to 5M is the hardest stretch and where most wipes happen. A group that reaches 5M usually clears."
+        status: unconfirmed
+        sources: [maintainer]
+      - kind: taunt
+        text: "LR and VDK take turns on the taunts."
+        status: unconfirmed
+        sources: [solaris-grim]
+      - kind: tip
+        text: "No Chrono classes except CSS and PhCM."
+        status: unconfirmed
+        sources: [solaris-grim]
+      - kind: tip
+        text: "The /join map name comes from the Solaris guide's page and the wiki's location name, Grim Challenge. Not checked in game."
+        status: inference
+        sources: []
+        note: "Neither source prints the /join command for the fight itself."
+    comps:
+      - label: "Solaris (7 players)"
+        source: solaris-grim
+        note: "Solaris lists substitutes for each slot."
+        slots:
+          - { class: CSS }
+          - { class: AF }
+          - { class: LH }
+          - { class: LoO }
+          - { class: AP }
+          - { class: VDK, job: Taunt }
+          - { class: LR, job: Taunt }
+
+  - id: ultratyndarius
+    name: Ultra Avatar Tyndarius
+    short_name: Ultra Tyndarius
+    join: ultratyndarius
+    reset: daily
+    reward: Daily Insignia
+    facts:
+      - kind: tip
+        text: "Two orbs, then Tyndarius, and repeat. The DPS bursts the untaunted orb first (usually the right), then helps on the taunted left orb, then focuses Tyndarius."
+        status: confirmed
+        sources: [solaris-tyndarius, maintainer]
+        note: "AQWG kills the left orb first."
+      - kind: tip
+        text: "Keep only one orb alive at a time, so they respawn apart."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: taunt
+        text: "AP taunts Tyndarius in the middle and LR taunts the left orb. LoO cycles skill 5 on Tyndarius and keeps buffs up."
+        status: unconfirmed
+        sources: [solaris-tyndarius]
+      - kind: tip
+        text: "Group: a hard-hitting DPS, LoO, LR and AP."
+        status: confirmed
+        sources: [solaris-tyndarius, aqwg]
+        note: "Solaris: CaV or CSS. AQWG: ShadowWeaver of Time."
+    comps:
+      - label: "Solaris"
+        source: solaris-tyndarius
+        slots:
+          - { class: "CaV or CSS", job: "Right orb, left orb, boss" }
+          - { class: LoO, job: "Skill 5 on the boss, buffs" }
+          - { class: LR, job: "Taunt the left orb" }
+          - { class: AP, job: "Taunt the boss" }
+      - label: "AQWG"
+        source: aqwg
+        slots:
+          - { class: ShadowWeaver of Time, job: "Taunt and damage" }
+          - { class: LR, job: "Support, group damage" }
+          - { class: LoO, job: "Support, Quixotic" }
+          - { class: AP, job: "Support, timed heals" }
+
+  - id: ultraezrajal
+    name: Ultra Ezrajal
+    short_name: Ultra Ezrajal
+    join: ultraezrajal
+    reset: daily
+    reward: Daily Insignia
+    facts:
+      - kind: ability
+        text: "At times he counters every skill. When the warning shows, stop attacking until the aura fades, then go again."
+        status: confirmed
+        sources: [solaris-timeinn, aqwg]
+        note: "AQWG says to press Esc as he prepares it."
+      - kind: tip
+        text: "Lock skills you won't use before the fight: attack him and leave before you die. A locked skill greys out."
+        status: unconfirmed
+        sources: [solaris-timeinn]
+      - kind: stat
+        text: "His button at /join timeinn appears after the quest 'The Engineer'."
+        status: unconfirmed
+        sources: [wiki-timeinn]
+    comps:
+      - label: "Solaris"
+        source: solaris-timeinn
+        slots:
+          - { class: DPS }
+          - { class: LoO }
+          - { class: LR }
+          - { class: "AP or VDK" }
+      - label: "AQWG (all three Time Inn Ultras)"
+        source: aqwg
+        slots:
+          - { class: VHL, job: Damage }
+          - { class: LR, job: "Support, group damage; taunts Warden" }
+          - { class: LoO, job: Support }
+          - { class: "Frostval Barbarian or CCM", job: Support }
+
+  - id: ultrawarden
+    name: Ultra Warden
+    short_name: Ultra Warden
+    join: ultrawarden
+    reset: daily
+    reward: Daily Insignia
+    facts:
+      - kind: taunt
+        text: "LR is the taunter, starting at the pull."
+        status: confirmed
+        sources: [solaris-timeinn, aqwg]
+      - kind: tip
+        text: "LR uses a Scroll of Enrage around 450K HP for his enrage."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: ability
+        text: "Now and then he drops players to 1 HP, and he has a 7% chance to stun."
+        status: unconfirmed
+        sources: [aqwg]
+      - kind: tip
+        text: "VDK spams skill 5 and cycles to 10 stacks; LoO heals through the big hits; DPS (best CSS) kills fast."
+        status: unconfirmed
+        sources: [solaris-timeinn]
+      - kind: stat
+        text: "His button at /join timeinn appears after the quest 'Ultra Ezrajal'."
+        status: unconfirmed
+        sources: [wiki-timeinn]
+    comps:
+      - label: "Solaris"
+        source: solaris-timeinn
+        slots:
+          - { class: "DPS (best CSS)" }
+          - { class: LoO }
+          - { class: LR, job: Taunt }
+          - { class: VDK }
+
+  - id: ultraengineer
+    name: Ultra Engineer
+    short_name: Ultra Engineer
+    join: ultraengineer
+    reset: daily
+    hp: 1000000
+    reward: Daily Insignia
+    facts:
+      - kind: stat
+        text: "Engineer 1,000,000 HP; Attack Drone 100,000; Defense Drone 250,000. Boss Shield cuts any hit on the Engineer above 100,000. Can't be stunned."
+        status: unconfirmed
+        sources: [wiki-engineer, wiki-attackdrone, wiki-defensedrone]
+        note: "One source per number: each comes from its own AQW Wiki page."
+      - kind: tip
+        text: "Kill both drones, then the Engineer. Drone order matters little; groups usually kill the Defense Drone (the bottom one) first."
+        status: confirmed
+        sources: [aqwg, maintainer]
+        note: "Solaris kills the Attack Drone first."
+      - kind: ability
+        text: "The Engineer takes no damage while a drone is alive."
+        status: confirmed
+        sources: [wiki-engineer, aqwg]
+      - kind: timer
+        text: "Every 45s he charges for 4s, then fires Devastator Beam: true damage that always hits, ignores taunts and is split across everyone in the fight."
+        status: confirmed
+        sources: [wiki-engineer, aqwg]
+      - kind: ability
+        text: "Defense Drone: every 20s it charges for 2s, then reflects damage back at attackers for 6s."
+        status: unconfirmed
+        sources: [wiki-defensedrone]
+      - kind: ability
+        text: "Attack Drone: its hits can't be dodged and never crit."
+        status: unconfirmed
+        sources: [wiki-attackdrone]
+      - kind: tip
+        text: "Kill the Engineer before the drones come back. If they do, start over on the drones."
+        status: unconfirmed
+        sources: [solaris-timeinn]
+      - kind: taunt
+        text: "At the start, AP uses skill 4 on the Attack Drone and skill 5 on the Defense Drone."
+        status: unconfirmed
+        sources: [solaris-timeinn]
+      - kind: stat
+        text: "His button at /join timeinn appears after the quest 'Ultra Warden'."
+        status: unconfirmed
+        sources: [wiki-timeinn]
+    comps:
+      - label: "Solaris"
+        source: solaris-timeinn
+        slots:
+          - { class: DPS }
+          - { class: LoO }
+          - { class: LR }
+          - { class: AP }
+
+  - id: ultraaeacus
+    name: Ultra Aeacus
+    short_name: Ultra Aeacus
+    join: judgement
+    reset: daily
+    hp: 205460
+    reward: Legion Tokens and a chance at Lineage of Devastation
+    facts:
+      - kind: stat
+        text: "205,460 HP. Can't be stunned. Room of 6, at /join judgement or /join revenant."
+        status: unconfirmed
+        sources: [solaris-aeacus]
+      - kind: ability
+        text: "His buffs: Imminent Doom doubles his crit damage, Drawing Power doubles his damage, Elusion dodges most hits, Shadow Shield cuts damage taken."
+        status: unconfirmed
+        sources: [solaris-aeacus]
+      - kind: tip
+        text: "DPS hold big skills during Elusion or Shadow Shield. Supports get ready for Imminent Doom and Drawing Power."
+        status: unconfirmed
+        sources: [solaris-aeacus]
+    comps:
+      - label: "Solaris"
+        source: solaris-aeacus
+        note: "Best is 2 DPS and 2 supports."
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage, debuffs" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5, spam buffs" }
+
+  - id: ultravordred
+    name: Ultra Vordred
+    short_name: Ultra Vordred
+    join: vordredboss
+    reset: daily
+    hp: 33830
+    reward: Blinding Light Fragments
+    facts:
+      - kind: stat
+        text: "Solo room. 33,830 HP, and his hits are small (241-295), so no support is needed."
+        status: unconfirmed
+        sources: [solaris-vordred]
+      - kind: tip
+        text: "KE or CSS kill him fastest; VDK and AF are slower alone."
+        status: unconfirmed
+        sources: [solaris-vordred]
+
+  - id: apexazalith
+    name: Azalith Morningstar
+    short_name: Apex Azalith
+    join: apexazalith
+    reset: daily
+    facts:
+      - kind: ability
+        text: "She turns heals into damage. No heals or heals over time, except one heal when she says she will burn the realm to the ground, and another when the text says healing is no longer reverted."
+        status: unconfirmed
+        sources: [solaris-apexazalith]
+      - kind: tip
+        text: "In those windows, LH spams heals off cooldown and LoO heals as soon as a nuke hits everyone."
+        status: unconfirmed
+        sources: [solaris-apexazalith]
+    comps:
+      - label: "Solaris"
+        source: solaris-apexazalith
+        note: "Solaris also lists a second CSS (or LightCaster) and PCM or StoneCrusher."
+        slots:
+          - { class: LH, enhancements: "Lucky, Forge helm, Absolution, Valiance, Creeping Horror" }
+          - { class: LoO, enhancements: "Lucky, Forge helm, Absolution, Lucky Awe Blast, Dark Grip or Corrosion" }
+          - { class: LR, enhancements: "Wizard, Pneuma, Lament, Arcana's Concerto, Scroll of Enrage" }
+          - { class: VDK, enhancements: "Lucky, Anima, Penitence, Ravenous, Scroll of Enrage" }
+          - { class: CSS, enhancements: "Lucky, Forge helm, Penitence, Arcana's Concerto, Felicitous Philtre" }
+
+  - id: astralshrine
+    name: Astral Empyrean
+    short_name: Astral Shrine
+    join: astralshrine
+    reset: daily
+    facts:
+      - kind: taunt
+        text: "LR takes the first taunt and VDK the second. VDK opens the fight with a taunt."
+        status: unconfirmed
+        sources: [solaris-astralshrine]
+      - kind: tip
+        text: "Everyone above 80% HP before Behold hits the group. LH spams heals; LoO heals the moment Behold lands."
+        status: unconfirmed
+        sources: [solaris-astralshrine]
+    comps:
+      - label: "Solaris"
+        source: solaris-astralshrine
+        note: "Same gear as Apex Azalith. Solaris also lists a second CSS and AF."
+        slots:
+          - { class: LH }
+          - { class: LoO }
+          - { class: LR, job: "Taunt 1" }
+          - { class: VDK, job: "Taunt 2, opens" }
+          - { class: CSS }
+
+  - id: kathooldepths
+    name: Kathool
+    short_name: Kathool Depths
+    join: kathooldepths
+    reset: daily
+    facts:
+      - kind: ability
+        text: "Press Vigil when Kathool says 'You cannot resist'."
+        status: unconfirmed
+        sources: [solaris-kathool]
+      - kind: tip
+        text: "Kill tentacles as they respawn, until Kathool is under 10M HP. Then ignore them and hit Kathool."
+        status: unconfirmed
+        sources: [solaris-kathool]
+      - kind: tip
+        text: "SC beats LH here because some classes won't reach max Haste. If everyone does, with 10% to spare, swap SC for LH."
+        status: unconfirmed
+        sources: [solaris-kathool]
+    comps:
+      - label: "Solaris"
+        source: solaris-kathool
+        note: "Solaris also lists a second DPS. Everyone carries Vigil."
+        slots:
+          - { class: SC, enhancements: "Fighter, Anima, Absolution, Valiance" }
+          - { class: LoO, enhancements: "Lucky, Forge helm, Absolution, Lucky Awe Blast" }
+          - { class: LR, enhancements: "Wizard, Pneuma, Lament, Arcana's Concerto" }
+          - { class: VDK, enhancements: "Lucky, Anima, Vainglory, Ravenous" }
+          - { class: Arachnomancer, enhancements: "Lucky, Vim, Vainglory, Ravenous" }
+          - { class: AF, enhancements: "Lucky, Forge helm, Vainglory, Ravenous" }
+
+  - id: templeshrine
+    name: Ascended Midnight and Ascended Solstice
+    short_name: Temple Shrine
+    join: templeshrine
+    reset: daily
+    facts:
+      - kind: tip
+        text: "Left dungeon: Faithless Deer then Shackled Fairy; Lunar Haze then Faithless Deer; Lunar Haze then Shackled Fairy. On 'The Moon Converges' LR taunts first, LoO second."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+      - kind: tip
+        text: "Right dungeon: Dying Light then Shining Star; twice Dawn Knight then Shining Star. On 'The Sun Converges' LR taunts first, LoO second."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+      - kind: tip
+        text: "Boss dungeon room 1: kill Fallen Star before Blessless Deer; LoO holds the Deer alone. Room 2, on 'Gathering Light': AP then LR taunt Suffocated Light; LoO holds Imprisoned Fairy."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+      - kind: taunt
+        text: "Room 3: AP taunts Sunset Knight 6s after the Sun prompt, LoO 6s after the Moon prompt."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+      - kind: taunt
+        text: "Final room: on 'Moon Converges', AP and LoO take turns on Ascended Midnight. On 'Sun Converges', LR then the DPS taunt Ascended Solstice."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+      - kind: ability
+        text: "Keep the two bosses' HP close, no more than 1,000,000 apart. Solaris also gives a 200,000 minimum gap, but its example of that is only 100,000 apart, so the minimum is unclear."
+        status: unconfirmed
+        sources: [solaris-templeshrine]
+    comps:
+      - label: "Solaris (side dungeons)"
+        source: solaris-templeshrine
+        slots:
+          - { class: "CSS or KE" }
+          - { class: VDK }
+          - { class: LoO }
+          - { class: LR }
+      - label: "Solaris (boss dungeon)"
+        source: solaris-templeshrine
+        slots:
+          - { class: "AI, Shaman or DoT", job: Damage }
+          - { class: LR }
+          - { class: LoO }
+          - { class: AP }
+
+  - id: voidflibbi
+    name: Void Flibbi
+    short_name: Void Flibbi
+    join: voidflibbi
+    reset: daily
+    facts:
+      - kind: tip
+        text: "Solo as Dragon Knight (Wizard) with a Ravenous Hollowborn Caladbolg: skills 3, 4, 2, 5 and repeat. Wait 2s more between 3 and 4, and always use 2 before 5 for the heal over time."
+        status: unconfirmed
+        sources: [solaris-originul]
+      - kind: tip
+        text: "In a group, heal with a heal-over-time class when HP drops."
+        status: unconfirmed
+        sources: [solaris-originul]
+    comps:
+      - label: "Solaris (group picks)"
+        source: solaris-originul
+        note: "Pick from CSS, VDK, LR, LoO, GT, DoT, SC and LH."
+        slots:
+          - { class: CSS }
+          - { class: VDK }
+          - { class: LR }
+          - { class: LoO }
+
+  - id: voidnightbane
+    name: Void Nightbane
+    short_name: Void Nightbane
+    join: voidnightbane
+    reset: daily
+    facts:
+      - kind: tip
+        text: "A group needs a Decay class. Don't use Vainglory."
+        status: unconfirmed
+        sources: [solaris-originul]
+      - kind: tip
+        text: "Solo as Gunslinger with a 75% Dragonkin weapon (such as Legion Dragonblade), Health Vamp: skills 4, 1, 4, 4, 4, 2."
+        status: unconfirmed
+        sources: [solaris-originul]
+
+  - id: voidxyfrag
+    name: Void Xyfrag
+    short_name: Void Xyfrag
+    join: voidxyfrag
+    reset: daily
+    facts:
+      - kind: taunt
+        text: "LR taunts when 'BLEEEEEECH' shows."
+        status: unconfirmed
+        sources: [solaris-originul]
+      - kind: tip
+        text: "The Solaris guide writes the map as voidxyrag. We use voidxyfrag, after the boss's name. Not checked in game."
+        status: inference
+        sources: []
+        note: "The guide's header spells the boss Xyfrag; the /join line drops the f."
+
+  - id: ancienttrigoras
+    name: Ancient Trigoras
+    short_name: Ancient Trigoras
+    join: ancienttrigoras
+    reset: daily
+    hp: 969590
+    reward: Void Aura; needed for the Blood Ancient class
+    facts:
+      - kind: stat
+        text: "Two phases: 341,950 HP, then 627,640. Can't be stunned. Room of 6."
+        status: unconfirmed
+        sources: [solaris-trigoras]
+      - kind: ability
+        text: "Acid Breath 2,100-2,200; Fire Breath 50-1,300; Ice Breath 900-1,000 and may stun for 5-10s; Slash 300-450."
+        status: unconfirmed
+        sources: [solaris-trigoras]
+      - kind: tip
+        text: "Keep buffs up through both phases."
+        status: unconfirmed
+        sources: [solaris-trigoras]
+      - kind: stat
+        text: "The card's HP is both phases added together."
+        status: inference
+        sources: []
+        note: "341,950 + 627,640 = 969,590."
+    comps:
+      - label: "Solaris"
+        source: solaris-trigoras
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: chaoskraken
+    name: Chaos Kraken
+    short_name: Chaos Kraken
+    join: chaoskraken
+    reset: daily
+    hp: 365770
+    reward: Void Aura
+    facts:
+      - kind: stat
+        text: "365,770 HP. Can't be stunned. Room of 6."
+        status: unconfirmed
+        sources: [solaris-kraken]
+      - kind: ability
+        text: "Chaos Power: it hits hardest but takes double damage for a while. DPS burst then; supports heal then."
+        status: unconfirmed
+        sources: [solaris-kraken]
+      - kind: ability
+        text: "Sucker hits 500-820 and cuts your Haste by 60% for 30s."
+        status: unconfirmed
+        sources: [solaris-kraken]
+    comps:
+      - label: "Solaris"
+        source: solaris-kraken
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: devastatordeimos
+    name: Devastator Deimos
+    short_name: Deimos
+    join: deimos
+    reset: daily
+    hp: 1000000
+    reward: Legion Tokens and Lineage of Devastation
+    facts:
+      - kind: stat
+        text: "1,000,000 HP, 50% damage resistance, no dodge. Can't be stunned. Hits over 50,000 are heavily cut. Room of 7."
+        status: unconfirmed
+        sources: [solaris-deimos]
+      - kind: phase
+        text: "At 20% he gains Safeguard for 15s, a shield that soaks 1,000,000 damage. Break it in time or he heals to full and triples his damage."
+        status: unconfirmed
+        sources: [solaris-deimos]
+      - kind: ability
+        text: "Every 10s, Decaying Howl hits everyone and blocks healing for 8s. Heal between Howls."
+        status: unconfirmed
+        sources: [solaris-deimos]
+      - kind: tip
+        text: "DPS save their burst for 20%."
+        status: unconfirmed
+        sources: [solaris-deimos]
+    comps:
+      - label: "Solaris"
+        source: solaris-deimos
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: graveclaw
+    name: Graveclaw the Destroyer
+    short_name: Graveclaw
+    join: gravechallenge
+    reset: daily
+    hp: 1556100
+    reward: Void Aura; part of the King's Echo class quests
+    facts:
+      - kind: stat
+        text: "1,556,100 HP. Can't be stunned. Room of 6. Both his attacks hit for 6,388-7,808."
+        status: unconfirmed
+        sources: [solaris-graveclaw]
+      - kind: tip
+        text: "Supports keep everyone topped up."
+        status: unconfirmed
+        sources: [solaris-graveclaw]
+    comps:
+      - label: "Solaris"
+        source: solaris-graveclaw
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: legionlichlord
+    name: Legion Lich Lord
+    short_name: Legion Lich Lord
+    join: frozenlair
+    reset: daily
+    hp: 848160
+    reward: Legion Tokens and Lineage of Devastation
+    facts:
+      - kind: stat
+        text: "848,160 HP. Room of 7. Both his attacks hit for 14,713-17,983."
+        status: unconfirmed
+        sources: [solaris-lichlord]
+      - kind: tip
+        text: "Add a third support (AP or LH) if the team keeps dying."
+        status: unconfirmed
+        sources: [solaris-lichlord]
+    comps:
+      - label: "Solaris"
+        source: solaris-lichlord
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: thebeast
+    name: The Beast
+    short_name: The Beast
+    join: sevencircleswar
+    reset: daily
+    hp: 1666666
+    reward: Legion Tokens and Lineage of Devastation
+    facts:
+      - kind: stat
+        text: "1,666,666 HP. Can't be stunned. Room of 7. Both attacks hit for 4,795-5,860."
+        status: unconfirmed
+        sources: [solaris-beast]
+      - kind: tip
+        text: "Fill the spare slots with DPS."
+        status: unconfirmed
+        sources: [solaris-beast]
+    comps:
+      - label: "Solaris"
+        source: solaris-beast
+        slots:
+          - { class: "KE or CSS", job: "Main damage" }
+          - { class: "VDK or AF", job: "Support damage" }
+          - { class: LR, job: "Keep buffs up" }
+          - { class: LoO, job: "Cycle skill 5" }
+
+  - id: voidnerfkitten
+    name: Void Nerfkitten
+    short_name: Void Nerfkitten
+    join: voidnerfkitten
+    reset: daily
+    facts:
+      - kind: taunt
+        text: "LR taunts 'MEOW'. Everyone else spams heals."
+        status: unconfirmed
+        sources: [solaris-nerfkitten]
+    comps:
+      - label: "Solaris"
+        source: solaris-nerfkitten
+        note: "Same gear as Apex Azalith, but CSS runs Valiance. Solaris also lists a second CSS (or LightCaster) and PCM or StoneCrusher."
+        slots:
+          - { class: LH }
+          - { class: LoO }
+          - { class: LR, job: Taunt }
+          - { class: VDK }
+          - { class: CSS }
+
+  - id: warlordicewing
+    name: Warlord Icewing
+    short_name: Warlord Icewing
+    join: icewing
+    reset: daily
+    hp: 978350
+    reward: XP from level 75 to 100 (King Rimescar's quest)
+    facts:
+      - kind: stat
+        text: "Level 100, 978,350 HP, tagged Human. Room of 7, level 75 and up only. Both attacks hit for 16,072-19,644."
+        status: unconfirmed
+        sources: [solaris-icewing]
+      - kind: tip
+        text: "AP Seals with skill 4 and LoO keeps buffs and Quixotic up; everyone else is DPS. Solo is very hard: use a high-dodge Chrono class."
+        status: unconfirmed
+        sources: [solaris-icewing]
+    comps:
+      - label: "Solaris"
+        source: solaris-icewing
+        note: "Fill the rest of the room with DPS: CSS, KE, Arcana Invoker or TimeKeeper."
+        slots:
+          - { class: AP, job: "Seal (skill 4)" }
+          - { class: LoO, job: "Buffs, Quixotic (skill 5)" }
+          - { class: DPS }

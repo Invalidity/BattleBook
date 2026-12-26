@@ -1,0 +1,952 @@
+# BattleBook Ultra card timings
+#
+# License: CC BY-SA 3.0 (see docs/DATA_LICENSE.md).
+#
+# Read from the maintainer's (Invalidity) recorded runs with Record session:
+# the 7-Ultra run of 2026-12-17 and the Deimos and Icewing runs of
+# 2026-12-18. Nothing here is copied from a guide or a community chart; the
+# guide lines with their sources stay in ultras.yaml.
+#
+# Format: docs/wiki/Ultra-data-format.md, "Card timings".
+#   kind     big (big hit), boss (on the boss), player (on a player), beat (rhythm)
+#   trigger  time, hp, line (follows a boss line) or event
+#   segs     at: seconds from the phase's axis (time axis) or hp: percent (hp axis);
+#            len 0 is a tick; est: true for estimated or not seen (drawn dashed)
+# Tips stay generic. Tips that depend on a team (taunt order, class skills)
+# come from the player's own notes and aren't in this file.
+
+schema: 1
+
+bosses:
+  - id: ultradage
+    hp: "6.5M"
+    beat: "Zone every ~18 s"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "6.5M"
+        from: "seconds from the pull"
+        span: 45
+        watch: ["Noxious Decay", "Aeterna Nox"]
+        mechs:
+          - id: zone
+            name: "Zone A or B"
+            kind: big
+            every: "~18 s"
+            lasts: "~3 s"
+            on: "Everyone"
+            act: "Get to the safe side while the zone is live."
+            more: "Comes with “Cower behind your meager protection spells!”. One gap seen in this run: 18.1 s."
+            segs:
+              - { at: 12.5, len: 3, label: "B" }
+              - { at: 30.7, len: 3, label: "A" }
+          - id: zone-end
+            name: "AoE as the zone ends"
+            kind: big
+            trigger: line
+            every: "with each zone"
+            on: "Anyone on the wrong side"
+            act: "Be on the safe side when the zone ends."
+            more: "Killed one player 3 s after the second zone."
+            segs:
+              - { at: 33.7 }
+          - id: nuke
+            name: "Nuke or Legion charge"
+            kind: big
+            every: "in a long gap (est)"
+            on: "Dage"
+            act: "Not reached in this run: the kill came at 39 s."
+            more: "An earlier probe log put the nuke (Blood Price, 20 s) or the charge (Might of the Legion, 120 s) in a ~27 s gap between zones."
+          - id: nox-decay
+            name: "Noxious Decay"
+            kind: player
+            every: "8–10 s"
+            lasts: "11 s"
+            on: "All 4"
+            act: "Lands on everyone. Keep heals going."
+            segs:
+              - { at: 6.4 }
+              - { at: 16.4 }
+              - { at: 24.7 }
+              - { at: 34.7 }
+          - id: cloak
+            name: "Cloak of Darkness, Aeterna Nox"
+            kind: boss
+            every: "~2–10 s"
+            lasts: "11 s, stacks to 10"
+            on: "Dage and the taunter"
+            act: "Cloak on Dage, Aeterna Nox on his target."
+            segs:
+              - { at: 2.3 }
+              - { at: 4.4 }
+              - { at: 8.5 }
+              - { at: 18.6 }
+              - { at: 20.7 }
+              - { at: 28.7 }
+              - { at: 36.8 }
+              - { at: 38.8 }
+    tips:
+      - role: all
+        do: "Be on the safe side before the zone ends."
+        sign: "“Cower behind your meager protection spells!”"
+        when: "every ~18 s"
+        mechs: [zone, zone-end]
+      - role: support
+        do: "Keep heals ready for Noxious Decay."
+        sign: "Noxious Decay on all four players."
+        when: "every 8–10 s"
+        mechs: [nox-decay]
+      - role: taunt
+        do: "Taunt again before Focus runs out."
+        sign: "Focus from a Chaos Avenger's taunt lasts 4 s, not 6 s."
+        when: "4–6 s"
+        mechs: [cloak]
+    debuffs:
+      - { name: "Noxious Decay", dur: "11 s" }
+      - { name: "Aeterna Nox", dur: "11 s, stacks" }
+
+  - id: ultranulgath
+    hp: "10M, Blade 1M"
+    beat: "Contract every ~11 s (est)"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "23 s of data"
+        from: "seconds from the pull"
+        span: 30
+        watch: ["Contract of Frailty"]
+        mechs:
+          - id: abyss
+            name: "Power of the Abyss"
+            kind: big
+            every: "one seen"
+            lasts: "4 s cast"
+            on: "One player"
+            act: "The hit lands 4 s after the line."
+            more: "“Behold the power of the Abyss!” at 11.3 s, the hit at 15.3 s."
+            segs:
+              - { at: 11.3, len: 4, label: "cast", est: true }
+          - id: blade
+            name: "Overfiend Blade keeps going"
+            kind: big
+            trigger: event
+            every: "after Nulgath dies"
+            on: "Anyone near it"
+            act: "Kill the Blade too, or step away when Nulgath dies."
+            more: "Nulgath died with the Blade still up, and the Blade killed a player 1.2 s later."
+            segs:
+              - { at: 22.8, est: true }
+          - id: contract
+            name: "Contract of Frailty"
+            kind: player
+            every: "~11.3 s (est)"
+            lasts: "12 s"
+            on: "One player, a new one each time"
+            act: "Moves to a new player each time."
+            segs:
+              - { at: 5.1, est: true }
+              - { at: 16.4, est: true }
+    tips:
+      - role: all
+        do: "Kill the Blade too, or step away when Nulgath dies."
+        sign: "Nulgath's HP hits 0 with the Blade still up."
+        when: "at the kill"
+        mechs: [blade]
+    debuffs:
+      - { name: "Contract of Frailty", dur: "12 s" }
+
+  - id: ultradrago
+    hp: "Dene 3.5M, Algie 2M"
+    beat: "Dene AoE every ~20 s"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "43 s of data"
+        from: "seconds from the pull"
+        span: 60
+        watch: ["Defenses Shattered", "Damage Drained", "Bleeding"]
+        mechs:
+          - id: dene-aoe
+            name: "Dene's powerful attack"
+            kind: big
+            every: "~20.3 s"
+            on: "All 4"
+            act: "Top everyone up before it lands."
+            more: "“Executioner Dene unleashes a powerful attack!” Both deaths in the run came from the first one."
+            segs:
+              - { at: 20.9, est: true }
+              - { at: 41.2, est: true }
+          - id: algie-bleed
+            name: "Algie's attack, Bleeding"
+            kind: big
+            every: "one seen"
+            lasts: "20 s"
+            on: "All 4"
+            act: "Bleeding on everyone for 20 s."
+            more: "“Bowmaster Algie unleashes a powerful attack! Try not to Bleed Out!”"
+            segs:
+              - { at: 12.2, len: 20, label: "Bleeding", est: true }
+          - id: transfer
+            name: "Power goes to the other puppet"
+            kind: boss
+            trigger: event
+            every: "when a puppet dies"
+            lasts: "until the kill"
+            on: "The surviving puppet"
+            act: "Bring both puppets down together."
+            more: "“Drago transfers his power to any surviving puppets.” When Algie died, Dene went from 3.18M back to 3.5M and got Ally Boost. King Drago dies by himself once both puppets are dead."
+            segs:
+              - { at: 13.4, est: true }
+          - id: dene-def
+            name: "Defense Increasing"
+            kind: boss
+            every: "~2 s, +1 stack"
+            lasts: "60 s"
+            on: "Dene, and Defenses Shattered (4 s) on its target"
+            act: "Dene's defense climbs the longer the fight runs."
+            segs:
+              - { at: 0.8, len: 59, label: "stacking", est: true }
+          - id: algie-dmg
+            name: "Damage Increasing"
+            kind: boss
+            every: "~2 s, +1 stack"
+            lasts: "60 s"
+            on: "Algie, and Damage Drained (4 s) on its target"
+            act: "Algie's damage climbs the longer the fight runs."
+            segs:
+              - { at: 0.2, len: 59.5, label: "stacking", est: true }
+          - id: judgement
+            name: "Judgement timer"
+            kind: beat
+            every: "once"
+            lasts: "3 min (est)"
+            on: "Everyone"
+            act: "What happens at 3:00 wasn't seen."
+            more: "The pull line: “Uh-oh. 3 minutes left before Judgement's arrival. Tick tock.”"
+            segs:
+              - { at: 0, len: 60, label: "3:00 left at the pull", est: true }
+    tips:
+      - role: damage
+        do: "Bring both puppets down together."
+        sign: "“Drago transfers his power to any surviving puppets.”"
+        when: "when a puppet dies"
+        mechs: [transfer]
+      - role: support
+        do: "Top everyone up before Dene's attack."
+        sign: "“Executioner Dene unleashes a powerful attack!”"
+        when: "every ~20 s"
+        mechs: [dene-aoe]
+    debuffs:
+      - { name: "Bleeding", dur: "20 s" }
+      - { name: "Defenses Shattered", dur: "4 s" }
+      - { name: "Damage Drained", dur: "4 s" }
+
+  - id: ultradarkon
+    hp: "22.2M, then 20M"
+    beat: "Fool every ~30 s"
+    from: "From a recorded run, Dec 17"
+    fight_wide:
+      id: whole
+      label: "Whole fight"
+      sub: "across all acts"
+      from: "seconds from the pull"
+      span: 150
+      mechs:
+        - id: fool
+          name: "The Cycle's End"
+          kind: boss
+          every: "~30.5 s"
+          lasts: "rest of the pull, stacks to 4"
+          on: "Darkon"
+          act: "Darkon's defenses drop. Burst now."
+          more: "“Darkon's defenses decrease as The Fool leaves his body.” Timed from the pull across all three acts (30.3–34.6 s apart). The stacks reset on a wipe."
+          segs:
+            - { at: 30.6 }
+            - { at: 65.2 }
+            - { at: 95.5 }
+            - { at: 126.2 }
+    phases:
+      - id: act1
+        label: "Act 1 · Overture"
+        sub: "to ~70% HP"
+        from: "seconds from the pull"
+        span: 50
+        watch: ["Elegy of Madness", "Captive Audience", "Melancholic Melodies"]
+        mechs:
+          - id: notes1
+            name: "Notes: Do, Re, Mi, Fa"
+            kind: boss
+            every: "~12.2 s"
+            lasts: "until the next note"
+            on: "Darkon"
+            act: "Darkon changes note every ~12 s."
+            segs:
+              - { at: 0, len: 12.4, label: "Do" }
+              - { at: 12.4, len: 12.1, label: "Re" }
+              - { at: 24.5, len: 12.2, label: "Mi" }
+              - { at: 36.7, len: 12.2, label: "Fa" }
+          - id: elegy
+            name: "Elegy of Madness"
+            kind: player
+            every: "~6.1 s"
+            lasts: "8 s"
+            on: "One player, at times all 4"
+            act: "Lands every ~6 s."
+            segs:
+              - { at: 6.1 }
+              - { at: 14.1 }
+              - { at: 20.1 }
+              - { at: 26.4 }
+          - id: captive
+            name: "Captive Audience"
+            kind: player
+            trigger: line
+            every: "when Elegy lands again (est)"
+            lasts: "4 s"
+            on: "That player"
+            act: "Comes with a second Elegy on the same player."
+            segs:
+              - { at: 14.1 }
+              - { at: 20.1 }
+          - id: melodies
+            name: "Melancholic Melodies"
+            kind: player
+            every: "~2 s rolling"
+            lasts: "12 s"
+            on: "Players"
+            act: "Rolls onto players all act."
+            segs:
+              - { at: 1.9, len: 48, label: "every ~2 s" }
+      - id: act2
+        label: "Act 2 · Recitative"
+        sub: "to ~20% HP"
+        from: "seconds from the act start"
+        span: 45
+        watch: ["Seed Planted", "Grown", "Realm of the Arcana"]
+        mechs:
+          - id: harvest
+            name: "Seed, Grown, Harvested"
+            kind: big
+            trigger: event
+            every: "on a 3rd Seed"
+            lasts: "death ~1.5 s after Harvested"
+            on: "That player"
+            act: "A player on Grown dies to their next Seed."
+            more: "A second Seed on the same player gives Grown (8 s), a third gives Harvested (20 s), and the player died ~1.5 s later. Both Act 2 deaths in the run followed this chain. The act took ~43 s in both pulls and ends when the bar resets to 20M."
+            segs:
+              - { at: 15.8, label: "death" }
+              - { at: 34.2, label: "death" }
+          - id: seed
+            name: "Seed Planted"
+            kind: player
+            every: "~6.1 s"
+            lasts: "8 s"
+            on: "1–3 players"
+            act: "Spreads onto 1–3 players every ~6 s."
+            segs:
+              - { at: 2.0 }
+              - { at: 8.2 }
+              - { at: 14.4 }
+              - { at: 20.3 }
+              - { at: 26.4 }
+              - { at: 32.5 }
+              - { at: 38.7 }
+          - id: child
+            name: "Child of the Empress"
+            kind: boss
+            every: "~12.2 s"
+            lasts: "60 s"
+            on: "Darkon"
+            act: "Boss buff. Nothing to dodge."
+            segs:
+              - { at: 2.0, len: 2 }
+              - { at: 14.2, est: true }
+              - { at: 26.4, est: true }
+              - { at: 38.6, est: true }
+          - id: realm
+            name: "Realm of the Arcana"
+            kind: player
+            every: "~2 s, stacks"
+            lasts: "12 s"
+            on: "Players"
+            act: "Stacks up; cleared when Seed lands."
+            segs:
+              - { at: 6.1, len: 38, label: "every ~2 s" }
+      - id: act3
+        label: "Act 3 · Aria"
+        sub: "bar 2"
+        from: "seconds from the act start"
+        span: 75
+        watch: ["Dirge of Astravia", "Requiem for the Wicked", "The Last Symphony"]
+        mechs:
+          - id: symphony
+            name: "The Last Symphony"
+            kind: big
+            every: "~12.2 s"
+            lasts: "8 s"
+            on: "One player"
+            act: "Keep the target alive for 8 s."
+            more: "The target died in 6 of 9 casts, 2.1–8.2 s after it landed. The first cast came at 7.6 s in the kill pull and 10.2 s in pull 1. The aura's name has a leading space in the packets."
+            segs:
+              - { at: 7.6, len: 8 }
+              - { at: 19.8, len: 8 }
+              - { at: 32.0, len: 8 }
+              - { at: 44.2, len: 8 }
+              - { at: 56.4, len: 8 }
+              - { at: 68.6, len: 6 }
+          - id: chord
+            name: "Chord notes"
+            kind: boss
+            every: "one drops every ~10 s"
+            lasts: "10 to 50 s"
+            on: "Darkon"
+            act: "All five land at the act start; one drops every ~10 s."
+            more: "A Major, B Minor, C Minor, B Major and C Major, lasting 10, 20, 30, 40 and 50 s. Nothing new showed after the last one fell in the kill pull, which came 71 s into the act."
+            segs:
+              - { at: 0, len: 10.8, label: "5 notes" }
+              - { at: 10.8, len: 10.1, label: "4" }
+              - { at: 20.9, len: 10.0, label: "3" }
+              - { at: 30.9, len: 9.3, label: "2" }
+              - { at: 40.2, len: 10.2, label: "1" }
+          - id: dirge
+            name: "Dirge of Astravia"
+            kind: player
+            every: "~6.1 s"
+            lasts: "12 s"
+            on: "1–4 players"
+            act: "Lands every ~6 s all act."
+            segs:
+              - { at: 2.1, len: 72, label: "every ~6.1 s" }
+          - id: requiem
+            name: "Requiem for the Wicked"
+            kind: player
+            every: "~2 s rolling"
+            lasts: "12 s"
+            on: "Players"
+            act: "Rolls onto players all act."
+            segs:
+              - { at: 1.5, len: 73, label: "every ~2 s" }
+    tips:
+      - role: all
+        do: "Save your burst for The Cycle's End."
+        sign: "“Darkon's defenses decrease as The Fool leaves his body.”"
+        when: "every ~30 s"
+        mechs: [fool]
+      - role: all
+        do: "Don't let one player take a third Seed."
+        sign: "Grown on a player: their next Seed harvests them."
+        when: "Act 2"
+        mechs: [harvest, seed]
+      - role: support
+        do: "Keep The Last Symphony's target alive."
+        sign: "The Last Symphony on a player."
+        when: "every ~12 s, Act 3"
+        mechs: [symphony]
+    debuffs:
+      - { name: "Elegy of Madness", dur: "8 s" }
+      - { name: "Captive Audience", dur: "4 s" }
+      - { name: "Melancholic Melodies", dur: "12 s" }
+      - { name: "Seed Planted", dur: "8 s" }
+      - { name: "Grown", dur: "8 s" }
+      - { name: "Harvested", dur: "20 s" }
+      - { name: "Realm of the Arcana", dur: "12 s" }
+      - { name: "Dirge of Astravia", dur: "12 s" }
+      - { name: "Requiem for the Wicked", dur: "12 s" }
+      - { name: "The Last Symphony", dur: "8 s" }
+
+  - id: championdrakath
+    hp: "20M"
+    beat: "Big hit every 10% HP"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "a step every 10%"
+        from: "boss HP"
+        axis: hp
+        watch: ["Chaorrupted", "Crippled"]
+        mechs:
+          - id: special
+            name: "Destructive attack"
+            kind: big
+            trigger: hp
+            every: "90, 80, 70, 60%"
+            on: "The Focus holder, or all 4 with no Focus up"
+            act: "Have Focus up as HP nears each 10%."
+            more: "“Drakath gains power, and unleashes a destructive attack!” with a Gaining Power stack. In pull 1 the 70% hit landed 7.5 s after Focus dropped: it hit all four, and all four died within 6 s."
+            segs:
+              - { hp: 90 }
+              - { hp: 80 }
+              - { hp: 70 }
+              - { hp: 60 }
+          - id: catastrophic
+            name: "Catastrophic attack"
+            kind: big
+            trigger: hp
+            every: "40, 30, 20%"
+            on: "The Focus holder"
+            act: "Same as above, and Drakath gains evasion too."
+            more: "“Drakath gains power and evasion, and unleashes a catastrophic attack!” with Gaining Power and Gaining Evasion stacks."
+            segs:
+              - { hp: 40 }
+              - { hp: 30 }
+              - { hp: 20 }
+          - id: meteor
+            name: "Summoning Meteor"
+            kind: big
+            trigger: hp
+            every: "10%"
+            lasts: "not seen"
+            on: "Everyone (est)"
+            act: "What it does wasn't seen: the kill came 5.3 s later."
+            more: "“I WILL NOT LOSE EVERYTHING! NOT AGAIN!”"
+            segs:
+              - { hp: 10, est: true }
+          - id: flight
+            name: "Unleashed Chaos, Flight"
+            kind: boss
+            trigger: hp
+            every: "50%"
+            lasts: "rest of the fight"
+            on: "Drakath"
+            act: "Drakath takes flight for the rest of the fight."
+            segs:
+              - { hp: 50, len: 50, label: "Flight" }
+          - id: chaorrupted
+            name: "Chaorrupted, then Crippled"
+            kind: player
+            every: "~2 s"
+            lasts: "60 s"
+            on: "The boss's target"
+            act: "Chaorrupted above 50%, Crippled below."
+            segs:
+              - { hp: 100, len: 50, label: "Chaorrupted" }
+              - { hp: 50, len: 50, label: "Crippled" }
+    tips:
+      - role: taunt
+        do: "Have Focus up before each 10% step."
+        sign: "Boss HP closing on the next 10%."
+        when: "every 10%"
+        mechs: [special, catastrophic]
+      - role: support
+        do: "Heal the Focus holder after each step."
+        sign: "“Drakath gains power…” in chat."
+        when: "every 10%"
+        mechs: [special, catastrophic]
+    debuffs:
+      - { name: "Chaorrupted", dur: "60 s" }
+      - { name: "Crippled", dur: "60 s" }
+
+  - id: ultraspeaker
+    hp: "10M"
+    beat: "Zone every ~20 s"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "10M"
+        from: "seconds from the boss's first action"
+        span: 150
+        watch: ["Stasis", "Magia Burn", "Sanctity"]
+        mechs:
+          - id: zone
+            name: "Zone"
+            kind: big
+            every: "~19.4 / ~20.2 s"
+            lasts: "~3 s"
+            on: "Everyone"
+            act: "One player soaks it and gets Sanctity."
+            more: "Comes with “All stand equal beneath the eyes of the Eternal.” and Scintillation (24 s) and Revitalization (2 s) on the boss. The gaps alternate between two patterns."
+            segs:
+              - { at: 14.1, len: 3 }
+              - { at: 33.5, len: 3 }
+              - { at: 53.7, len: 3 }
+              - { at: 72.9, len: 3 }
+              - { at: 93.3, len: 3 }
+              - { at: 112.3, len: 3 }
+              - { at: 132.5, len: 3 }
+          - id: truth
+            name: "Truth: Magia Burn"
+            kind: player
+            trigger: line
+            every: "2 s after the line"
+            lasts: "16 s"
+            on: "One player"
+            act: "Magia Burn lands 2 s after “I will make you see the truth.”"
+            more: "Twice per zone: at +4.1 and +12.2 s after zones 1, 3, 5 and 7, and at +7.1 and +14.1 s after zones 2, 4 and 6."
+            segs:
+              - { at: 18.2 }
+              - { at: 26.3 }
+              - { at: 40.6 }
+              - { at: 47.6 }
+              - { at: 57.8 }
+              - { at: 65.9 }
+              - { at: 80.0 }
+              - { at: 87.0 }
+              - { at: 97.4 }
+              - { at: 105.5 }
+              - { at: 119.4 }
+              - { at: 126.4 }
+              - { at: 136.6 }
+              - { at: 144.7 }
+          - id: listen
+            name: "Listen: Stasis"
+            kind: player
+            trigger: line
+            every: "2 s after the line"
+            lasts: "6 s"
+            on: "One player"
+            act: "Stasis lands 2 s after “You shall listen.”"
+            more: "Once after zones 1, 3, 5 and 7 (+9.2 s), twice after zones 2, 4 and 6 (+4.0 and +17.3 s). It follows the line, not the zone."
+            segs:
+              - { at: 23.3 }
+              - { at: 37.5 }
+              - { at: 50.8 }
+              - { at: 62.9 }
+              - { at: 76.9 }
+              - { at: 90.2 }
+              - { at: 102.5 }
+              - { at: 116.3 }
+              - { at: 129.6 }
+              - { at: 141.7 }
+          - id: sanctity
+            name: "Sanctity"
+            kind: player
+            every: "each zone end"
+            lasts: "45 s"
+            on: "One player, rotating through all four"
+            act: "The soaker can't take the next two zones (est)."
+            more: "At each zone end one player loses Corruption and Somber and gets Sanctity. It rotated through all four players; 45 s keeps the same player out of the next two zones."
+            segs:
+              - { at: 17.2 }
+              - { at: 36.6 }
+              - { at: 56.8 }
+              - { at: 76.0 }
+              - { at: 96.4 }
+              - { at: 115.4 }
+              - { at: 135.6 }
+          - id: corrupt
+            name: "Corruption, Somber"
+            kind: player
+            every: "often"
+            lasts: "20 s"
+            on: "Players"
+            act: "On players most of the fight."
+            segs:
+              - { at: 0, len: 149, label: "often" }
+          - id: drought
+            name: "Mana Drought"
+            kind: player
+            every: "as it runs out"
+            lasts: "60 s"
+            on: "All 4"
+            act: "On everyone the whole fight."
+            segs:
+              - { at: 0, len: 60 }
+              - { at: 61, len: 60 }
+              - { at: 122, len: 27 }
+    tips:
+      - role: all
+        do: "Take turns soaking the zone."
+        sign: "Sanctity on a player keeps them out of the next two zones."
+        when: "every ~20 s"
+        mechs: [zone, sanctity]
+      - role: all
+        do: "Ready for a debuff 2 s after the boss speaks."
+        sign: "“I will make you see the truth.” or “You shall listen.”"
+        when: "2 s"
+        mechs: [truth, listen]
+    debuffs:
+      - { name: "Magia Burn", dur: "16 s" }
+      - { name: "Stasis", dur: "6 s" }
+      - { name: "Corruption", dur: "20 s" }
+      - { name: "Somber", dur: "20 s" }
+      - { name: "Sanctity", dur: "45 s" }
+      - { name: "Mana Drought", dur: "60 s" }
+
+  - id: ultragramiel
+    hp: "7.5M, crystals 400"
+    beat: "Shatter every ~14 s"
+    from: "From a recorded run, Dec 17"
+    phases:
+      - id: crystals
+        label: "Crystals"
+        sub: "2 × 400 HP"
+        from: "seconds from the first crystal hit"
+        span: 100
+        watch: ["Grace Drained"]
+        mechs:
+          - id: shatter
+            name: "Crystal charge, Grace Shattered"
+            kind: big
+            every: "~14.2 s"
+            lasts: "20 s, stacks"
+            on: "One player per crystal, 4 s after the line"
+            act: "Grace Shattered lands 4 s after the line."
+            more: "“The Grace Crystal prepares a defense shattering attack!”"
+            segs:
+              - { at: 12.5, len: 4 }
+              - { at: 26.6, len: 4 }
+              - { at: 41.0, len: 4 }
+              - { at: 55.2, len: 4 }
+              - { at: 69.5, len: 4 }
+              - { at: 83.7, len: 4 }
+          - id: unstable
+            name: "Unstable crystal"
+            kind: big
+            trigger: event
+            every: "once"
+            lasts: "10 s"
+            on: "Everyone"
+            act: "Kill the second crystal within 10 s."
+            more: "The first crystal's death puts Crystal Meltdown on players and Unstable on the other crystal: “The remaining Grace Crystal is unstable, destroy it quickly!” The second died 4.6 s later in the run; what happens past 10 s wasn't seen."
+            segs:
+              - { at: 86.3, len: 10 }
+          - id: drain
+            name: "Grace Drained"
+            kind: player
+            every: "~30 s (est)"
+            lasts: "10 s"
+            on: "All 4"
+            act: "Gramiel's 5 s cast, then Grace Drained on everyone."
+            segs:
+              - { at: 30.2, len: 5, label: "cast" }
+              - { at: 35.3, len: 10, label: "Drained" }
+          - id: reflect
+            name: "Burning Ward"
+            kind: beat
+            every: "every hit"
+            lasts: "whole phase"
+            on: "The attacker"
+            act: "Each hit on a crystal reflects 150 HP."
+            more: "Gramiel's HP stays at 7.5M while a crystal lives."
+            segs:
+              - { at: 0, len: 99, label: "150 HP back per hit" }
+      - id: gramiel
+        label: "Gramiel"
+        sub: "7.5M"
+        from: "seconds from the last crystal down"
+        span: 100
+        watch: ["Death's Door", "Celestial Ruin"]
+        mechs:
+          - id: invuln
+            name: "Invulnerable"
+            kind: big
+            every: "23.1, 25.6 s"
+            lasts: "5 s"
+            on: "Everyone and Gramiel"
+            act: "Hold burst for 5 s: Gramiel takes no damage."
+            more: "A 4 s cast, then Invulnerable on every player and on Gramiel. His HP stayed frozen for the full 5 s. Whether it's timed or HP-gated isn't settled: it fired at 68%, 40% and 7%."
+            segs:
+              - { at: 36.6, len: 5 }
+              - { at: 59.7, len: 5 }
+              - { at: 85.3, len: 5 }
+          - id: reckoning
+            name: "Celestial Ruin, Reckoning"
+            kind: big
+            every: "30.5, 36.3 s"
+            lasts: "45 s"
+            on: "Everyone"
+            act: "A 5 s cast; later casts stack Reckoning and Magic Amp."
+            more: "The first cast puts Celestial Ruin on players. Later casts turn it into Celestial Reckoning (stacks) and give Gramiel Magic Amp (60 s, stacks)."
+            segs:
+              - { at: 0, len: 4.9, label: "cast" }
+              - { at: 30.5, len: 5.1, label: "cast" }
+              - { at: 66.8, len: 5.1, label: "cast" }
+          - id: ruin
+            name: "Ruin and Vendetta"
+            kind: player
+            every: "~2 s"
+            lasts: "45 s"
+            on: "The boss's target"
+            act: "Vendetta stacks on the boss's target."
+            segs:
+              - { at: 6.0, len: 93, label: "every ~2 s" }
+          - id: door
+            name: "Death's Door"
+            kind: player
+            every: "not clear"
+            lasts: "60 s"
+            on: "1–3 players"
+            act: "Cleared when Invulnerable lands."
+            more: "What it does isn't known yet."
+            segs:
+              - { at: 18.2, est: true }
+              - { at: 28.3, est: true }
+              - { at: 75.0, est: true }
+          - id: claimed
+            name: "Grace Claimed"
+            kind: boss
+            trigger: event
+            every: "each death"
+            lasts: "rest of the fight"
+            on: "Gramiel"
+            act: "Each death heals Gramiel by 10%."
+            more: "One death at 26.4 s healed him by 749,672 HP."
+            segs:
+              - { at: 26.4, label: "death" }
+    tips:
+      - role: damage
+        do: "Kill both crystals within 10 s of each other."
+        sign: "“The remaining Grace Crystal is unstable, destroy it quickly!”"
+        when: "first crystal down"
+        mechs: [unstable]
+      - role: damage
+        do: "Hold burst for 5 s."
+        sign: "Invulnerable on Gramiel: his HP doesn't move."
+        when: "every ~23–26 s"
+        mechs: [invuln]
+      - role: all
+        do: "Stay alive: each death heals Gramiel by 10%."
+        sign: "A Grace Claimed stack on Gramiel."
+        when: "any time"
+        mechs: [claimed]
+    debuffs:
+      - { name: "Grace Shattered", dur: "20 s" }
+      - { name: "Crystal Meltdown", dur: "10 s" }
+      - { name: "Grace Drained", dur: "10 s" }
+      - { name: "Celestial Ruin", dur: "45 s" }
+      - { name: "Celestial Reckoning", dur: "45 s" }
+      - { name: "Death's Door", dur: "60 s" }
+
+  - id: devastatordeimos
+    hp: "1M"
+    beat: "Decay every ~10.7 s"
+    from: "From a recorded run, Dec 18"
+    phases:
+      - id: before
+        label: "To 20%"
+        sub: "1M"
+        from: "seconds from the first Decay in the log (it starts mid-fight)"
+        span: 60
+        watch: ["Decay"]
+        mechs:
+          - id: decay
+            name: "Decay"
+            kind: player
+            every: "~10.7 s"
+            lasts: "8 s"
+            on: "One player in the log"
+            act: "Heal between Decays."
+            more: "Decay showed on one player at a time before 20% (the recorder's own client may not see every target)."
+            segs:
+              - { at: 0, len: 8 }
+              - { at: 10.7, len: 8 }
+              - { at: 21.6, len: 8 }
+              - { at: 32.4, len: 8 }
+              - { at: 43.0, len: 8 }
+              - { at: 53.7, len: 6 }
+      - id: after
+        label: "From 20%"
+        sub: "Safeguard, then full HP"
+        from: "seconds from reaching 20% HP"
+        span: 105
+        watch: ["Decay"]
+        mechs:
+          - id: safeguard
+            name: "Safeguard"
+            kind: big
+            trigger: hp
+            every: "at 20%"
+            lasts: "~15 s"
+            on: "Deimos"
+            act: "Deimos falls and his HP freezes: burst now."
+            more: "At 17.5% (174,851 HP) he got Safeguard (16 s) and fell over. His HP didn't move for 15.2 s."
+            segs:
+              - { at: 0, len: 15.2 }
+          - id: return
+            name: "Dark Return"
+            kind: big
+            trigger: event
+            every: "after Safeguard"
+            lasts: "rest of the fight"
+            on: "Deimos"
+            act: "Back to 1M HP, and he hits harder."
+            more: "“Deimos recovers his HP and grows stronger!” He got up with Mind Twist and Dark Return (7,200 s) at 1,000,000 HP. All 9 deaths in the log came after this."
+            segs:
+              - { at: 15.2, len: 87.5, label: "stronger" }
+          - id: deaths
+            name: "Deaths after Dark Return"
+            kind: big
+            trigger: event
+            every: "every 6–20 s"
+            on: "1–2 players"
+            act: "Expect deaths; what killed them wasn't in the log."
+            segs:
+              - { at: 23.9, label: "2" }
+              - { at: 36.5 }
+              - { at: 56.1 }
+              - { at: 69.0 }
+              - { at: 77.4 }
+              - { at: 83.7 }
+              - { at: 97.0, label: "2" }
+          - id: decay2
+            name: "Decay"
+            kind: player
+            every: "~10.7 s"
+            lasts: "8 s"
+            on: "1–2 players"
+            act: "Now lands on two players at times."
+            segs:
+              - { at: 17.4 }
+              - { at: 27.9 }
+              - { at: 38.5 }
+              - { at: 49.2 }
+              - { at: 60.4 }
+              - { at: 71.1 }
+              - { at: 81.6 }
+              - { at: 92.7 }
+    tips:
+      - role: damage
+        do: "Save your burst for 20%."
+        sign: "Safeguard on Deimos and he falls over."
+        when: "20% HP"
+        mechs: [safeguard]
+      - role: support
+        do: "Heal between Decays."
+        sign: "Decay on a player."
+        when: "every ~10.7 s"
+        mechs: [decay, decay2]
+    debuffs:
+      - { name: "Decay", dur: "8 s" }
+
+  - id: warlordicewing
+    hp: "978,350"
+    beat: "Hits every ~2.6 s"
+    from: "From recorded runs, Dec 18"
+    phases:
+      - id: fight
+        label: "Whole fight"
+        sub: "respawns ~2.8 s after a kill"
+        from: "seconds from the spawn"
+        span: 30
+        mechs:
+          - id: hit
+            name: "Attack"
+            kind: big
+            every: "~2.6 s"
+            on: "One player"
+            act: "Hits one player; it often stays on one target for a few hits."
+            more: "No auras or boss lines showed in either log. Kills took 6–10 s with a full room; he respawned ~2.8 s after each. These ticks are from a 43 s kill."
+            segs:
+              - { at: 0.7 }
+              - { at: 3.2 }
+              - { at: 5.5 }
+              - { at: 8.0 }
+              - { at: 10.8 }
+              - { at: 13.5 }
+              - { at: 16.1 }
+              - { at: 18.3 }
+              - { at: 21.0 }
+              - { at: 23.3 }
+              - { at: 25.9 }
+              - { at: 28.4 }
+    tips:
+      - role: support
+        do: "Heal whoever it's hitting."
+        sign: "The same player taking hit after hit."
+        when: "every ~2.6 s"
+        mechs: [hit]

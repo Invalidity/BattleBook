@@ -1,0 +1,36 @@
+name: Ultra data correction
+description: A line on an Ultra card is wrong, out of date or missing a source.
+labels: [data]
+body:
+  - type: input
+    id: ultra
+    attributes:
+      label: Ultra
+      placeholder: Ultra Darkon
+    validations:
+      required: true
+  - type: textarea
+    id: line
+    attributes:
+      label: The line as it stands
+      description: Copy the line from the app or from data/ultras.yaml.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A guide, wiki page, sheet or video that backs the fix. Your own runs count too; say how many and with which comp.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How to credit you
+      description: The name to list in CONTRIBUTORS.md and the release notes. Leave empty to use your GitHub name, or write "none" to stay uncredited.

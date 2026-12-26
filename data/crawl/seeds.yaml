@@ -1,0 +1,55 @@
+# Where the wiki crawler starts. It crawls the `farmed` list first, in this
+# order, with everything each item needs (merge materials, the quests that
+# reward it and their items, the monsters that drop it); then the `niche`
+# list the same way; then data/crawl/requests.yaml.
+#
+# `slug` is the end of the item's wiki address: necrotic-sword-of-doom-sword
+# for https://aqwwiki.wikidot.com/necrotic-sword-of-doom-sword. Use the item's
+# own page, not a disambiguation page that lists several items with one name.
+# Every slug here was checked against the wiki in December 2026.
+#
+# `why` is a note for people reading this file; the crawler ignores it.
+# `cargo test -p battlebook-crawler` checks the file.
+
+farmed:
+  # Endgame farms most players work on, roughly by how many players do.
+  - slug: necrotic-sword-of-doom-sword
+    why: NSoD, the long Void Aura farm
+  - slug: legion-revenant-class
+    why: Legion Revenant, the Legion Token and Fealty farm
+  - slug: archfiend-doomlord
+    why: ArchFiend DoomLord, the Nulgath farm
+  - slug: sepulchure-s-doomknight-armor
+    why: SDKA, needed for many later DoomKnight items
+  - slug: blinding-light-of-destiny-axe
+    why: BLoD, the Undead Champion farm
+  - slug: void-highlord-class
+    why: Void Highlord, the Nulgath materials farm
+  - slug: verus-doomknight-class
+  - slug: dragon-of-time-class
+  - slug: arcana-invoker
+  - slug: exalted-soul-cleaver
+  - slug: hollowborn-reaper-s-scythe
+  - slug: blade-of-awe
+  - slug: cape-of-awe
+  - slug: lightcaster-class
+  - slug: yami-no-ronin-class
+  # Classes the Ultra cards and class rotations use.
+  - slug: archpaladin-0-ac
+  - slug: lord-of-order-0-ac
+  - slug: stonecrusher-ac
+  - slug: chaos-avenger
+  - slug: king-s-echo
+  # Materials farmed for many items at once.
+  - slug: legion-token
+  - slug: nulgath-s-approval
+  - slug: tainted-gem
+  - slug: dage-s-scroll-fragment
+
+niche:
+  - slug: frostval-barbarian-0-ac
+  - slug: glacial-berserker-class-0-ac
+  - slug: scarlet-sorceress-0-ac
+  - slug: shadowscythe-general-class-ac
+  - slug: blaze-binder-ac
+  - slug: oblivion-blade-of-nulgath-sword

@@ -1,0 +1,13 @@
+# Sections for the release notes GitHub generates on each tag. Each entry
+# names its pull request and author, and first-time contributors get their
+# own list.
+changelog:
+  categories:
+    - title: Fixes
+      labels: [bug]
+    - title: Ultra data
+      labels: [data]
+    - title: Features and QoL
+      labels: [enhancement]
+    - title: Other changes
+      labels: ["*"]

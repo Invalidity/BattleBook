@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "license": "CC-BY-SA-3.0",
+  "id": "chaos-avenger",
+  "name": "Chaos Avenger",
+  "aliases": ["CAV"],
+  "sources": [
+    {
+      "id": "wiki-chaos-avenger",
+      "title": "AQW Wiki: Chaos Avenger",
+      "author": "AQW Wiki contributors",
+      "url": "https://aqwwiki.wikidot.com/chaos-avenger",
+      "as_of": "2026-10-25"
+    },
+    {
+      "id": "maintainer",
+      "title": "BattleBook maintainer's play notes",
+      "author": "Invalidity",
+      "url": "https://github.com/Invalidity",
+      "as_of": "2026-12-15",
+      "note": "Says Chaos Avenger applies Focus, without naming the skill."
+    },
+    {
+      "id": "solaris-dage",
+      "title": "Solaris guild guides: Ultra Dage",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/ultra-weeklies/ultradage",
+      "as_of": "2026-12-15",
+      "video_credits": ["MrGoon", "Wahzzers", "Fam", "AqwThrowAway"],
+      "note": "The guide text names no writer. The page credits the people above for its videos."
+    },
+    {
+      "id": "aqwhub-dage",
+      "title": "AQWHub: Ultra Dage guide",
+      "author": "AQWHub",
+      "url": "https://www.aqwhub.com/ultra-guides/ultra-dage/"
+    },
+    {
+      "id": "solaris-class-chaos-avenger",
+      "title": "Solaris guild guides: Chaos Avenger",
+      "author": "Solaris guild",
+      "url": "https://solarisaqw.lol/guides/classes/chaos-avenger",
+      "as_of": "2026-12-15",
+      "note": "The guide names no writer and credits no videos."
+    }
+  ],
+  "skills": [
+    {
+      "slot": "aa",
+      "name": "Chaos Greatsword",
+      "cooldown_seconds": 3,
+      "status": "unconfirmed",
+      "sources": ["wiki-chaos-avenger"]
+    },
+    {
+      "slot": "a1",
+      "name": "Chaos Siphon",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-chaos-avenger"]
+    },
+    {
+      "slot": "a2",
+      "name": "Flux",
+      "cooldown_seconds": 15,
+      "status": "unconfirmed",
+      "sources": ["wiki-chaos-avenger"],
+      "focus": {
+        "applies": true,
+        "seconds": 4,
+        "status": "unconfirmed",
+        "sources": ["wiki-chaos-avenger", "maintainer"],
+        "note": "The wiki names Flux and gives 4 seconds. The maintainer's notes say the class taunts but not with which skill, so the skill and its length rest on the wiki alone."
+      }
+    },
+    {
+      "slot": "a3",
+      "name": "Chaos Bulwark",
+      "cooldown_seconds": 6,
+      "status": "unconfirmed",
+      "sources": ["wiki-chaos-avenger"],
+      "note": "Gives Chaotic Armor, a heal over time."
+    },
+    {
+      "slot": "a4",
+      "name": "Fury Unleashed",
+      "cooldown_seconds": 35,
+      "status": "unconfirmed",
+      "sources": ["wiki-chaos-avenger"]
+    }
+  ],
+  "taunt": {
+    "applies": true,
+    "status": "unconfirmed",
+    "sources": ["wiki-chaos-avenger", "maintainer"],
+    "note": "Two sources agree it taunts. Left unconfirmed until someone checks it in a current fight, since taunts change between updates."
+  },
+  "rotations": [
+    {
+      "id": "dage-loop-taunt",
+      "label": "Loop taunt",
+      "ultra": "ultradage",
+      "repeat": true,
+      "steps": [
+        { "slot": "a2", "note": "Flux: Focus on Dage." },
+        { "slot": "i1", "note": "Scroll of Enrage: the second taunt of the loop." }
+      ],
+      "skip": ["a3"],
+      "status": "unconfirmed",
+      "sources": ["solaris-dage", "aqwhub-dage"],
+      "note": "Restates the Ultra Dage card: CaV loop-taunts with skill 3 and a Scroll of Enrage, and skips skill 4 unless it runs Dauntless. The guides don't give an order for the other skills, so the steps list only the taunts."
+    },
+    {
+      "id": "offensive",
+      "label": "Offensive",
+      "repeat": true,
+      "steps": [
+        { "slot": "a4" },
+        { "slot": "a2" },
+        { "slot": "a1" },
+        { "slot": "a3" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-chaos-avenger"],
+      "note": "Solaris: 5, 3, 2, 4, with auto attacks between skills to build mana back up."
+    },
+    {
+      "id": "defensive",
+      "label": "Defensive",
+      "repeat": true,
+      "steps": [
+        { "slot": "a4" },
+        { "slot": "a3" },
+        { "slot": "a1" },
+        { "slot": "a2" }
+      ],
+      "status": "unconfirmed",
+      "sources": ["solaris-class-chaos-avenger"],
+      "note": "Solaris: 5, 4, 2, 3, with auto attacks between skills to build mana back up."
+    }
+  ]
+}
