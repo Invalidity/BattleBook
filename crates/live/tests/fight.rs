@@ -915,6 +915,36 @@ fn documented_a_room_without_a_who_list_names_players_from_uobranch_and_init_use
     assert_eq!(by(second).as_deref(), Some("player4"));
 }
 
+/// After a respawn the server sends the player's HP in a `uotls`, and no
+/// `ct` until the next hit.
+#[test]
+fn documented_a_respawned_player_is_alive_from_the_uotls() {
+    let mut parser = Parser::new(FightConfig::default());
+    feed_in(&mut parser, 0.0, &boss_hp(1_000_000));
+    let player_hp = |hp: u64| ct(&format!(r#""p":{{"player2":{{"intHP":{hp}}}}}"#));
+    let uotls = |hp: u64| {
+        xt(&format!(
+            r#"{{"cmd":"uotls","unm":"player2","o":{{"intState":1,"intHP":{hp}}}}}"#
+        ))
+    };
+    let death = [Event::Death {
+        player: "player2".into(),
+    }];
+    feed_in(&mut parser, 1.0, &player_hp(1481));
+    assert_eq!(feed_in(&mut parser, 2.0, &player_hp(0)), death);
+
+    assert!(feed_in(&mut parser, 2.1, &uotls(0)).is_empty());
+    assert!(!parser.state().players["player2"].alive);
+
+    assert!(feed_in(&mut parser, 12.0, &uotls(3635)).is_empty());
+    let player = &parser.state().players["player2"];
+    assert!(player.alive);
+    assert_eq!(player.hp, Some(3635));
+
+    // Dying to the first hit after that is a second death.
+    assert_eq!(feed_in(&mut parser, 20.0, &player_hp(0)), death);
+}
+
 #[test]
 fn documented_init_user_data_gives_the_character_id_for_player_death() {
     let mut parser = Parser::new(FightConfig::default());

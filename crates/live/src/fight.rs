@@ -356,7 +356,10 @@ impl Parser {
                 self.learn_room(body);
             }
             "who" => self.learn_who(body),
-            "uotls" => self.learn_uotls(body),
+            "uotls" => {
+                self.learn_uotls(body);
+                self.respawned(at, body, out);
+            }
             "initUserData" => self.learn_user_data(body),
             "initUserDatas" => {
                 for user in body
@@ -750,6 +753,23 @@ impl Parser {
         } else if phase > self.state.phase {
             self.state.phase = phase;
             self.emit(at, Event::PhaseChanged { phase }, out);
+        }
+    }
+
+    /// A dead player's `uotls` with HP again: they respawned. The next `ct`
+    /// may not come until someone is hit.
+    fn respawned(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
+        let Some(name) = body.get("unm").and_then(Value::as_str) else {
+            return;
+        };
+        let hp = body
+            .get("o")
+            .and_then(|o| o.get("intHP"))
+            .and_then(Value::as_u64);
+        if let Some(hp) = hp.filter(|hp| *hp > 0)
+            && self.state.players.get(name).is_some_and(|p| !p.alive)
+        {
+            self.player_hp(at, name, hp, out);
         }
     }
 
