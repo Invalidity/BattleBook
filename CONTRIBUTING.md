@@ -39,7 +39,7 @@ These PRs get closed:
 
 The `live` crate is the optional, read-only module (Phase 3): capture,
 cleaning and the fight-state parser, with no UI. The app uses it only with
-its `live` feature, which is off by default. It may only read; it never
+its `live` feature, which release builds turn on. It may only read; it never
 sends, proxies or injects. `crates/live/tests/read_only.rs` fails the build if the pcap
 functions that send packets appear in its source.
 

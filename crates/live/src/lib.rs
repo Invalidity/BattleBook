@@ -5,7 +5,7 @@
 //! turns them into fight state and timeline events ([`fight`]) and damage
 //! per second ([`dps`]), and records and saves a session ([`recorder`],
 //! [`report`]). The app's `live` feature shows this in the overlay and adds
-//! the Record session panel; see docs/wiki/Live-capture-plan.md.
+//! the Live Mode panel; see docs/wiki/Live-capture-plan.md.
 //!
 //! This crate may only read. It never sends, changes, blocks or injects
 //! packets or code, never sits between the client and the server, and never

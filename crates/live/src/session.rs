@@ -137,7 +137,7 @@ pub enum Verdict {
 impl Verdict {
     pub fn describe(&self) -> String {
         match self {
-            Verdict::Waiting => "No game connection seen yet. Join a room or move around in game. If AQW was already on a server when you pressed Start, switch servers once so the probe sees the game connection open.".into(),
+            Verdict::Waiting => "No game connection seen yet. Join a room or move around in game. If AQW was already on a server when you pressed Start, switch servers once so BattleBook sees the game connection open.".into(),
             Verdict::PlainText { port } => {
                 format!("Plain text: game messages are readable (server port {port}).")
             }
