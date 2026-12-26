@@ -7,6 +7,7 @@
 //! card (town, a house) the board stays empty, so the widgets draw nothing.
 
 use crate::fight_overlay::FightFeed;
+use crate::helper_settings::SharedPlan;
 use battlebook_core::UltraBook;
 use battlebook_core::board::FightBoard;
 use battlebook_core::timeline::{Event, Target};
@@ -60,6 +61,8 @@ pub struct ParsedFeed {
     /// Your player name. Kept here because joining a map starts a fresh
     /// parser, and the `tfer` that names you comes just before the join.
     me: Option<String>,
+    /// Your team's plan for the Ultra Helper, read as it changes.
+    plan: SharedPlan,
 }
 
 impl ParsedFeed {
@@ -90,6 +93,7 @@ impl ParsedFeed {
             map: None,
             show: true,
             me: None,
+            plan: SharedPlan::default(),
         }
     }
 
@@ -107,7 +111,14 @@ impl ParsedFeed {
             map: None,
             show: true,
             me: None,
+            plan: SharedPlan::default(),
         }
+    }
+
+    /// Uses this plan for the Ultra Helper.
+    pub fn with_plan(mut self, plan: SharedPlan) -> Self {
+        self.plan = plan;
+        self
     }
 
     /// Seconds from the feed's start to a saved log's last line; 0 for a
@@ -247,6 +258,12 @@ impl FightFeed for ParsedFeed {
             }
             if let Some(me) = &self.me {
                 board.set_me(me);
+            }
+            if let Some(helper) = board.helper_mut() {
+                helper.set_settings(&self.plan.get());
+                for (name, class) in &state.classes {
+                    helper.set_class(name, class);
+                }
             }
         }
         if self.show

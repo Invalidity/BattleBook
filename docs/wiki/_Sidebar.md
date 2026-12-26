@@ -4,6 +4,7 @@
 - [Installing](Installing.md)
 - [Building from source](Building-from-source.md)
 - [Reading the Ultra cards](Ultra-cards.md)
+- [The Ultra Helper](Ultra-helper.md)
 - [Resets](Resets.md)
 - [The Ledger](Ledger.md)
 - [Fair play](Fair-play.md)

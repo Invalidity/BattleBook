@@ -10,11 +10,13 @@
 //! Settings, where the window's theme is picked (Tome by default).
 
 pub mod fight_overlay;
+pub mod helper_settings;
 pub mod icons;
 pub mod ledger;
 #[cfg(feature = "live")]
 pub mod live_feed;
 pub mod overlay;
+pub mod plan;
 #[cfg(feature = "live")]
 pub mod record;
 pub mod resets;

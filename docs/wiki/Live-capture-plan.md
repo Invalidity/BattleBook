@@ -219,7 +219,7 @@ entity ID; the `who` list ties entity IDs to names and classes.
 
 | Event | Where it is | Seen? | Event type |
 | --- | --- | --- | --- |
-| Boss HP | `ct` → `"m":{"1":{"intHP":...}}`; `mtls` resets it after a wipe | Yes | `BossHp { hp, max_hp }` |
+| Boss HP | `ct` → `"m":{"1":{"intHP":...}}`; `mtls` with `intHP` changes it mid-fight and, with `intState`, resets it after a wipe | Yes | `BossHp { hp, max_hp }` |
 | Phase change | Worked out from HP crossing a card's threshold, or from an aura the capture ties to a phase | Not yet | `PhaseChanged { phase }` |
 | Boss aura | `aura+` / `aura-` in `ct`, `tInf` is `m:N` | Yes | `AuraOn` / `AuraOff { target, name, duration }` |
 | Player aura | Same, `tInf` is `p:<entity ID>` | Yes | `AuraOn` / `AuraOff` |
@@ -227,7 +227,12 @@ entity ID; the `who` list ties entity IDs to names and classes.
 | Missed taunt | A boss attack that lands while no `Focus` is up, checked against the card | Not yet | `TauntMissed { attack }` |
 | Attack warning | `anims` in `ct` (`animStr`), and boss lines in `umsg` such as "Your screams are music to my ears." | Partly: seen, not yet tied to attacks | `BossCast { attack }` |
 | Death | `playerDeath` (`userID`, `did`, `entType`), with the player's `intHP` reaching 0; revives as `resPlayerTimed` / `resTimed` | Yes | `Death { player }` |
-| Zone assignment | `event` with `zoneSet` (Queen Iona) | Room-wide only | `ZoneOwner { zone, player }` |
+| Zone | `event` with `zoneSet` (Queen Iona, Dage). Dage's `A` is the left platform and `B` the right | Room-wide only | `Zone { zone }` |
+| A monster's move | `anims` in `ct` with a monster in `cInf`; `animStr` tells the moves apart | Yes | `Action { monster, anim, on }` |
+| A boss line | `anims[].msg` and `umsg` | Yes | `Line { text }` |
+| Another monster's HP, taunt and respawn | The same messages as the boss's, by its number | Yes | `MonsterHp`, `MonsterTaunt`, `MonsterReset` |
+| Class | `who` (`sClass`), `initUserData(s)` (`strClassName`), `updateClass` | Yes | `Class { player, class }` |
+| Your key presses | `gar`, by the skill's slot | Yes | `Pressed { key }` |
 | Position | `%xt%uotls%` with `tx`, `ty`; your own moves as `%xt%zm%mv%` | Yes | `Moved { player, x, y }` |
 
 The event types live in `core`, not in `live`, so tests can play a recorded
@@ -243,8 +248,9 @@ own skill uses for a later rotation helper. It only reads text the probe
 already kept. `fight::read_probe_log` replays a saved probe log through it.
 
 - **Phases:** the caller gives the HP at which each phase starts, from the
-  card. A heal never takes the phase back; a wipe (`mtls`) starts again at
-  phase 1.
+  card. A heal never takes the phase back; a reset starts again at
+  phase 1. An `mtls` is a reset only with `intState` in it. With `intHP`
+  alone it's a change mid-fight, such as Darkon's second bar.
 - **The boss:** the monster with the most HP, unless the caller names its
   number. Auras on other monsters, such as crystals, aren't boss auras.
 - **Hits:** your own results come in `ct`'s `sarsa` (with the skill's slot
@@ -284,6 +290,15 @@ It prints what the parser read (events, deaths, hits, skill slots) and the
 commands it didn't read, then each attempt's damage per second. Add
 `--dps-out captures/fight.dps.jsonl` to save that as a DPS log.
 
+Two more examples check the [Ultra Helper](Ultra-helper.md) against a log:
+`turns` counts how often the boss's next move was the one it said and how far
+off its times were, and `strip` prints what the turn strip would have said:
+
+```
+cargo run -p battlebook-live --example turns -- captures/session.txt
+cargo run -p battlebook-live --example strip -- ultradage captures/session.txt --panel
+```
+
 ### Damage per second
 
 `dps::DpsLogger` reads the parser's updates and keeps each player's damage
@@ -315,7 +330,7 @@ line after it is one event, with `at` in seconds since the fight started and
 `type` naming the event:
 
 ```
-{"format":"battlebook-timeline","version":1,"ultra":"ultradarkon"}
+{"format":"battlebook-timeline","version":2,"ultra":"ultradarkon"}
 {"at":4.5,"type":"taunt","by":"player1"}
 {"at":5.0,"type":"aura_on","target":{"player":"player2"},"name":"Truth","duration":7.0,"from_monster":true}
 {"at":5.0,"type":"aura_on","target":"boss","name":"Focus"}
@@ -325,6 +340,9 @@ line after it is one event, with `at` in seconds since the fight started and
 `from_monster` is set when a monster cast the aura, so the overlay can
 colour it as harmful; files without it still read, with every aura counted
 as cast by a player.
+
+Version 2 added the monsters' moves, lines, classes and key presses; version 1
+files still read.
 
 Every event in the table above has a matching `type`, every time comes
 after the one before it, and the reader names the line when a file breaks

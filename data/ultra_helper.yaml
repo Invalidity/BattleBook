@@ -1,0 +1,265 @@
+# BattleBook Ultra Helper: each boss's moves, for the overlay's turn strip
+#
+# License: CC BY-SA 3.0 (see docs/DATA_LICENSE.md).
+#
+# Read from the maintainer's (Invalidity) recorded runs with Live Mode,
+# 2026-12-17 to 2026-12-20. Every AQW boss in them plays one move about every
+# 2 seconds and picks the first one on its list that is off cooldown, so its
+# order can be worked out ahead. No guide's or chart's order is copied here.
+#
+# Format: docs/wiki/Ultra-data-format.md, "Ultra Helper".
+#   monsters   the monster's number in the room (`m:1` in the game's messages);
+#              two numbers mean twins that act together
+#   turn       seconds between plain attacks
+#   filler     the plain attack; `silent` when the messages mostly leave it out
+#   moves      highest priority first
+#     anims    the animation that starts it; lands_anims the one that ends it
+#     line     part of what he says as it starts, which places him too
+#     first    seconds from the boss's first action until it can come
+#     every    its cooldown, seconds from start to start
+#     takes    seconds until the boss can act again
+#     lands    seconds from the start until it hits
+#     at_hp    comes once at each of these HP marks instead of on a cooldown
+#     on_phase comes when the card's next phase starts
+#     holds    other moves it holds back, as seconds from its own start
+#     est      its timing was seen once or worked out, so times show a "~"
+#   chart      the steps a team shares out, set on the Live Mode page
+#   cues       one class, one skill, one moment; `status` as in ultras.yaml
+
+schema: 1
+
+bosses:
+  - id: ultranulgath
+    from: "Five pulls, Dec 17 (two runs)"
+    party_side: right
+    actors:
+      - id: boss
+        monsters: ["2"]
+        turn: 2.05
+        filler: { name: Auto, anims: ["None"], silent: true }
+        moves:
+          - { id: contract, name: Contract, code: C, anims: [Attack1], first: 8, every: 7, takes: 2.05 }
+          - { id: behold, name: Behold, code: B, anims: [Charge], lands_anims: [ChargeAttack], line: "Behold the power", first: 14, every: 15, takes: 5, lands: 4 }
+    chart:
+      - { id: behold, label: "Behold", hint: "Who taunts the Behold line" }
+
+  - id: ultradage
+    from: "Six pulls, Dec 17 and 18 (three runs)"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Attack1] }
+        moves:
+          - { id: legion, name: Legion charge, code: L, anims: [Charge], lands_anims: [DageNuke], line: "full power of the Legion", first: 60, every: 60, takes: 11.3, lands: 10.3, holds: { platform: 19 }, est: true }
+          - { id: platform, name: Platform, code: P, anims: [Powerup], lands_anims: [Aoe], line: "meager protection", first: 13.5, every: 18, takes: 4.2, lands: 3.1 }
+          - { id: decay, name: Noxious Decay, code: D, anims: [Attack2], first: 8, every: 8, takes: 2.05 }
+    cues:
+      - id: dage-legion-decay
+        keys: { Legion Revenant: 2, Verus DoomKnight: 5, Legion DoomKnight: 5 }
+        what: "Keep Decay on him"
+        why: "he heals every 2 s"
+        after_line: { text: "full power of the Legion", for: 14, aura: Decay, move: legion }
+        status: confirmed
+        sources: [aqwhub-dage, maintainer]
+        note: "The 14 seconds and the size of the heals (0.8M to 1.6M a tick) are from the recordings: of 7 charges, only the one covered end to end healed nothing."
+
+  - id: ultraspeaker
+    from: "One full run, Dec 17"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Shadowflame] }
+        moves:
+          - { id: zone, name: Zone, code: Z, anims: [PowerUp], lands_anims: [Attack2], line: "All stand equal", first: 13.5, every: 19, takes: 4.1, lands: 3.1 }
+          - { id: listen, name: Listen, code: L, anims: [ChargeA], lands_anims: [Absorption], line: "You shall listen", first: 11, every: 12, takes: 3, lands: 2 }
+          - { id: truth, name: Truth, code: T, anims: [ChargeB], lands_anims: [Magic], line: "see the truth", first: 6, every: 7, takes: 3.05, lands: 2.05 }
+    chart_loop: 2
+    chart:
+      - { id: s1, label: T, hint: "Truth 1" }
+      - { id: s2, label: L, hint: "Listen 1" }
+      - { id: s3, label: Z, hint: "Zone 1" }
+      - { id: s4, label: T, hint: "Truth 2" }
+      - { id: s5, label: L, hint: "Listen 2" }
+      - { id: s6, label: T, hint: "Truth 3" }
+      - { id: s7, label: Z, hint: "Zone 2" }
+      - { id: s8, label: L, hint: "Listen 3" }
+      - { id: s9, label: T, hint: "Truth 4" }
+      - { id: s10, label: T, hint: "Truth 5" }
+      - { id: s11, label: L, hint: "Listen 4" }
+      - { id: s12, label: Z, hint: "Zone 3" }
+      - { id: s13, label: T, hint: "Truth 6" }
+      - { id: s14, label: L, hint: "Listen 5" }
+      - { id: s15, label: T, hint: "Truth 7" }
+      - { id: s16, label: Z, hint: "Zone 4" }
+      - { id: s17, label: L, hint: "Listen 6" }
+      - { id: s18, label: T, hint: "Truth 8" }
+      - { id: s19, label: T, hint: "Truth 9" }
+      - { id: s20, label: L, hint: "Listen 7" }
+    cues:
+      - id: speaker-decay-zone
+        keys: { Legion Revenant: 2 }
+        what: "stop the zone's heal"
+        after_line: { text: "All stand equal", for: 1.6, aura: Decay, move: zone }
+        status: confirmed
+        sources: [wiki-speaker, aqwhub-speaker, nandixer-speaker, maintainer]
+        note: "The recordings settle the timing: his heal lands 1.6 to 1.7 s after the line. With Decay live then (5 of 7 zones) he healed 0; without it, about 280K and 370K."
+
+  - id: ultragramiel
+    from: "One full run, Dec 17"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Attack, anims: [Attack1, Attack3] }
+        moves:
+          - { id: hold, name: Hold, code: H, anims: [Charge2], lands_anims: [ChargeAttack2], at_hp: [5250000, 3000000, 750000], takes: 5.1, lands: 4.1 }
+          - { id: door, name: Wide attack, code: W, anims: [Attack2], first: 10, every: 10, takes: 2.05 }
+          - { id: ruin, name: Big cast, code: C, anims: [Charge1], lands_anims: [ChargeAttack1], first: 30, every: 30, takes: 6, lands: 5.1 }
+      - id: crystals
+        monsters: ["2", "3"]
+        turn: 1.02
+        filler: { name: Idle, anims: [Idle] }
+        moves:
+          - { id: shatter, name: Shatter, code: S, anims: [Charge], lands_anims: [Attack1], line: "defense shattering", first: 14, every: 14, takes: 5, lands: 4 }
+    chart:
+      - { id: left1, label: "Left 1st", hint: "First taunt on the left crystal" }
+      - { id: left2, label: "Left 2nd", hint: "Second taunt on the left crystal, then in turns" }
+      - { id: right1, label: "Right 1st", hint: "First taunt on the right crystal" }
+      - { id: right2, label: "Right 2nd", hint: "Second taunt on the right crystal, then in turns" }
+      - { id: t1, label: "T1", hint: "First taunt on Gramiel" }
+      - { id: t2, label: "T2", hint: "Second taunt on Gramiel" }
+      - { id: t3, label: "T3", hint: "Third taunt on Gramiel" }
+      - { id: t4, label: "T4", hint: "Fourth taunt on Gramiel, then around again" }
+
+  - id: ultradarkon
+    from: "Two full pulls, Dec 17"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Attack1] }
+        moves:
+          - { id: act, name: Next act, code: A, anims: [PowerUp], line: "The curtain rises", on_phase: true, takes: 2.05 }
+          - { id: note, name: Note, names: [Note, Child, Symphony], code: N, anims: [Attack2], first: 12, every: 12, takes: 2.05 }
+          - { id: mouth, name: Mouth, code: M, anims: [Attack3], first: 6, every: 6, takes: 2.05 }
+          - { id: cycle, name: "Cycle's End", code: E, anims: [Debuff], line: "The Fool leaves", first: 30, every: 30, takes: 2.05 }
+    chart:
+      - { id: mouth1, label: "First mouth", hint: "Who taunts the first mouth; the two taunters then take turns" }
+    cues:
+      - id: darkon-loo-5
+        keys: { Lord of Order: 5 }
+        what: "damage reduction"
+        at_hp: { hp: 4500000, warn_from: 5500000, lead: 2, after_mark: 4444444 }
+        phase: 2
+        status: confirmed
+        sources: [sheet, maintainer]
+        note: "It lasts 4 s and has to be up at 4,444,444 HP, when the last act's hit lands. A fast team crosses 4.5M well under a second before that, so the cue comes early when his HP is falling fast."
+
+  - id: ultradrago
+    from: "One run, Dec 17"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Attack1] }
+        moves:
+          - { id: big, name: Dene's big hit, code: B, anims: [Attack2], line: "Dene unleashes", first: 20, every: 20, takes: 2.05 }
+      - id: algie
+        monsters: ["3"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Attack1] }
+        moves:
+          - { id: bleed, name: Algie's bleed, code: A, anims: [Attack2], line: "Algie unleashes", first: 12, every: 12, takes: 2.05, est: true }
+    cues:
+      - id: drago-ap-seal
+        keys: { ArchPaladin: 4 }
+        what: "Seal up, don't break it"
+        before_move: { move: big, from: 5, aura: Righteous Seal, lasts: 7 }
+        status: confirmed
+        sources: [solaris-drago, maintainer]
+        note: "In the recording the hit did 670 through a live Seal, and 5,836 and two deaths 0.6 s after the Seal was broken. The hit ignores taunts."
+
+  - id: championdrakath
+    from: "Two pulls, Dec 17"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.05
+        filler: { name: Auto, anims: [Attack1, FAttack1] }
+        moves:
+          - { id: meteor, name: Meteor, code: M, anims: [Charge], line: "NOT AGAIN", at_hp: [2000000], takes: 20, lands: 20, est: true }
+          - { id: mark, name: Chaos hit, code: H, anims: [Special, FSpecial], line: "and unleashes a", at_hp: [18000000, 16000000, 14000000, 12000000, 8000000, 6000000, 4000000], takes: 2.05 }
+          - { id: flight, name: Takes flight, code: F, anims: [""], at_hp: [10000000], takes: 2.05 }
+    chart:
+      - { id: m18, label: "18M", hint: "Who taunts the 18M hit" }
+      - { id: m16, label: "16M", hint: "Who taunts the 16M hit" }
+      - { id: m14, label: "14M", hint: "Who taunts the 14M hit" }
+      - { id: m12, label: "12M", hint: "Who taunts the 12M hit" }
+      - { id: m8, label: "8M", hint: "Who taunts the 8M hit" }
+      - { id: m6, label: "6M", hint: "Who taunts the 6M hit" }
+      - { id: m4, label: "4M", hint: "Who taunts the 4M hit" }
+
+  - id: voidxyfrag
+    from: "Two runs, Dec 18 and 20"
+    actors:
+      - id: boss
+        monsters: ["1"]
+        turn: 2.08
+        filler: { name: Auto, anims: [Attack1] }
+        moves:
+          - { id: bleech, name: BLEECH, code: B, anims: [Charge], line: "BLEEE", first: 18.5, every: 20, takes: 3, lands: 2 }
+          - { id: heal, name: Heal, code: H, anims: [Heal], first: 8, every: 10, takes: 2.1 }
+    cues:
+      - id: xyfrag-ke-4
+        keys: { "King's Echo": 4 }
+        what: "your shield eats the BLEECH"
+        after_line: { text: "BLEEE", for: 2, move: bleech }
+        needs_key: 5
+        status: unconfirmed
+        sources: [maintainer]
+        note: "From the maintainer's recording: 3 of 3 BLEECHes clean when King's Echo alone held the taunt. 4 can't taunt or shield again until 5 has been used."
+
+  # Bosses with a cue but no recorded order. The strip shows the taunt, and
+  # the cue comes from HP or the boss's own line.
+  - id: ultrawarden
+    from: "One run, Dec 17"
+    cues:
+      - id: warden-loo-5
+        keys: { Lord of Order: 5 }
+        what: "he goes berserk at 450K"
+        at_hp: { hp: 450000, warn_from: 600000, lead: 1.0, until: 6 }
+        status: unconfirmed
+        sources: [maintainer]
+        note: "From one recorded run: three of four players took nothing until it ran out, and the next hits did 3,400 to 3,700."
+
+  - id: templeshrine
+    from: "No recording yet"
+    cues:
+      - id: temple-lr-praxis
+        keys: { Legion Revenant: 2 }
+        what: "with Praxis, and taunt: the hit does 0"
+        after_line: { text: "Converges", for: 3 }
+        status: unconfirmed
+        sources: [maintainer]
+        note: "The maintainer has seen it work. No recording has this fight, so the line's timing isn't measured."
+
+  - id: grimchallenge
+    from: "No recording yet"
+    cues:
+      - id: grim-lh-no-5
+        keys: { Legendary Hero: 5 }
+        avoid: true
+        what: "its heal turns into damage"
+        at_hp: { hp: 45000000, warn_from: 47000000, lead: 3, until: 10 }
+        status: confirmed
+        sources: [solaris-grim, maintainer]
+        note: "No recording has this fight."
+      - id: grim-lh-5
+        keys: { Legendary Hero: 5 }
+        what: "live through the drop to 1 HP"
+        at_hp: { hp: 30500000, warn_from: 32500000, lead: 1.0, until: 8 }
+        status: confirmed
+        sources: [solaris-grim, maintainer]
+        note: "No recording has this fight."

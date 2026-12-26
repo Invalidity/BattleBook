@@ -10,6 +10,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::helper::{Helper, HelperView, Input};
 use crate::timeline::{Event, Target, TimedEvent};
 use crate::ultras::{Status, Ultra, group_thousands};
 
@@ -108,6 +109,8 @@ pub struct FightBoard {
     /// Alert text and when it came up.
     alerts: Vec<(String, f64)>,
     now: f64,
+    /// The Ultra Helper for this boss, when the board has one.
+    helper: Option<Helper>,
 }
 
 /// The boss's HP line.
@@ -256,6 +259,8 @@ pub struct BoardView {
     pub alert: Option<String>,
     /// You, once the live parser knows which player you are.
     pub me: Option<MeView>,
+    /// The Ultra Helper's turn strip and the boss's own panel.
+    pub helper: Option<HelperView>,
 }
 
 impl FightBoard {
@@ -291,6 +296,18 @@ impl FightBoard {
         self
     }
 
+    /// Adds the Ultra Helper for this boss.
+    pub fn with_helper(mut self, helper: Helper) -> Self {
+        self.helper = Some(helper);
+        self
+    }
+
+    /// The Ultra Helper, to give it your settings and what the live parser
+    /// already knows.
+    pub fn helper_mut(&mut self) -> Option<&mut Helper> {
+        self.helper.as_mut()
+    }
+
     /// A board for an Ultra with no card, such as a timeline whose id isn't
     /// in the data. It shows numbered phases only.
     pub fn untitled(title: impl Into<String>) -> Self {
@@ -309,12 +326,18 @@ impl FightBoard {
     /// back.
     pub fn tick(&mut self, now: f64) {
         self.now = self.now.max(now);
+        if let Some(helper) = &mut self.helper {
+            helper.tick(self.now);
+        }
     }
 
     /// Takes one event.
     pub fn apply(&mut self, e: &TimedEvent) {
         self.tick(e.at);
         let at = e.at;
+        if let Some(helper) = &mut self.helper {
+            helper.apply(at, &e.event);
+        }
         match &e.event {
             Event::BossHp { hp, max_hp } => {
                 self.hp = Some((*hp, *max_hp));
@@ -412,7 +435,16 @@ impl FightBoard {
             }
             Event::TauntMissed { attack } => self.alerts.push((format!("Missed: {attack}"), at)),
             Event::BossCast { attack } => self.alerts.push((attack.clone(), at)),
-            Event::ZoneOwner { .. } | Event::Moved { .. } => {}
+            Event::ZoneOwner { .. }
+            | Event::Moved { .. }
+            | Event::Action { .. }
+            | Event::Line { .. }
+            | Event::MonsterHp { .. }
+            | Event::MonsterTaunt { .. }
+            | Event::MonsterReset { .. }
+            | Event::Zone { .. }
+            | Event::Class { .. }
+            | Event::Pressed { .. } => {}
         }
     }
 
@@ -634,6 +666,10 @@ impl FightBoard {
                 alerts.push(format!("{ability} in {}s", before.ceil() as u32));
             }
         }
+        let helper = self
+            .helper
+            .as_ref()
+            .map(|h| self.helped(h, &next, taunt.as_ref(), &party));
         BoardView {
             title: self.title.clone(),
             clock: clock(fight_time),
@@ -654,7 +690,41 @@ impl FightBoard {
                     sp: member.sp.map(Bar::of),
                 }
             }),
+            helper,
         }
+    }
+
+    /// What the Ultra Helper says now.
+    fn helped(
+        &self,
+        helper: &Helper,
+        next: &[String],
+        taunt: Option<&TauntView>,
+        party: &[PartyRow],
+    ) -> HelperView {
+        let boss_auras: Vec<(String, Option<f64>)> = self
+            .boss_auras
+            .iter()
+            .filter(|(_, a)| !a.expired(self.now))
+            .map(|(name, a)| (name.clone(), a.left(self.now)))
+            .collect();
+        let my_max_hp = self
+            .me
+            .as_ref()
+            .and_then(|me| self.members.get(me))
+            .and_then(|m| m.hp)
+            .map(|(_, max)| max);
+        helper.view(&Input {
+            now: self.now,
+            me: self.me.as_deref(),
+            my_max_hp,
+            hp: self.hp,
+            phase: self.phase.max(1),
+            party,
+            boss_auras: &boss_auras,
+            taunt,
+            next,
+        })
     }
 
     /// The watched auras for the phase the fight is in. When the card's

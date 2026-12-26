@@ -17,7 +17,8 @@
 //!   `aura--` for a monster's own buffs), `auras[]` with `nam`, `dur` in
 //!   seconds and `stk` for stacks when adding, one `aura` with `nam` when
 //!   removing; a standalone `aura-` message has the same shape;
-//! - `mtls` with the monster's number in `id` and its HP in `o.intHP`;
+//! - `mtls` with the monster's number in `id` and its HP in `o.intHP`, a
+//!   reset only when it comes with `o.intState`;
 //! - `playerDeath` with the dead player's character ID in `did` and the
 //!   killer in `entType` plus `monPad` (a monster's number) or `kid`;
 //! - `umsg` with its text in `s`, and monster lines in `anims[].msg`;
@@ -229,6 +230,8 @@ pub struct FightState {
     /// The map the player last joined, from `moveToArea`'s `strMapName`
     /// (such as `ultradarkon`, an Ultra card's `join`).
     pub map: Option<String>,
+    /// The class each player has on, by name.
+    pub classes: BTreeMap<String, String>,
     /// Your own player name, from the `tfer` your client sends to join a
     /// map. `None` until the first join while recording.
     pub me: Option<String>,
@@ -305,10 +308,12 @@ impl Parser {
             };
             earlier_most.insert(name.to_lowercase(), most);
         }
-        Self {
+        let mut next = Self {
             earlier_most,
             ..Self::new(config)
-        }
+        };
+        next.state.classes.clone_from(&self.state.classes);
+        next
     }
 
     /// Starts the fight clock at `at` (probe seconds). Without this, it
@@ -360,14 +365,20 @@ impl Parser {
                 }
                 self.combat_tick(at, body, out);
             }
-            "mtls" => self.monster_reset(at, body, out),
-            "event" => self.room_event(at, body),
+            "mtls" => self.monster_state(at, body, out),
+            "event" => self.room_event(at, body, out),
             "umsg" => {
                 if let Some(text) = longest_text(body) {
-                    self.state.boss_line = Some(Seen {
-                        at: self.time(at),
-                        text,
-                    });
+                    self.boss_says(at, text, out);
+                }
+            }
+            "updateClass" => {
+                if let (Some(id), Some(class)) = (
+                    body.get("uid").and_then(id_text),
+                    body.get("sClassName").and_then(Value::as_str),
+                ) {
+                    let player = self.player(&id);
+                    self.learn_class(at, &player, class, out);
                 }
             }
             "playerDeath" => self.player_death(at, body, out),
@@ -385,12 +396,12 @@ impl Parser {
                     .map(str::to_string);
                 self.learn_room(body);
             }
-            "who" => self.learn_who(body),
+            "who" => self.learn_who(at, body, out),
             "uotls" => {
                 self.learn_uotls(body);
                 self.respawned(at, body, out);
             }
-            "initUserData" => self.learn_user_data(body),
+            "initUserData" => self.learn_user_data(at, body, out),
             "initUserDatas" => {
                 for user in body
                     .get("a")
@@ -399,7 +410,7 @@ impl Parser {
                     .flatten()
                 {
                     if let Some(user) = user.as_object() {
-                        self.learn_user_data(user);
+                        self.learn_user_data(at, user, out);
                     }
                 }
             }
@@ -430,10 +441,7 @@ impl Parser {
             }
             (_, "umsg") => {
                 if let Some(text) = args.iter().skip(1).rev().find(|a| !a.is_empty()) {
-                    self.state.boss_line = Some(Seen {
-                        at: self.time(at),
-                        text: text.to_string(),
-                    });
+                    self.boss_says(at, text.to_string(), out);
                 }
             }
             // %xt%zm%cmd%1%tfer%<your name>%<map>%: you joining a map.
@@ -445,7 +453,14 @@ impl Parser {
             // %xt%zm%gar%1%0%a1>p:198090,a1>p:198180%wvz%
             (Direction::Out, "gar") => {
                 if let Some(skill) = args.get(2).and_then(|a| self.skill_use(at, a)) {
+                    let key = skill_key(&skill.slot);
                     out.push(Update::Skill(skill));
+                    // The auto attack goes out all fight and says nothing.
+                    if let Some(key) = key.filter(|k| *k > 1)
+                        && self.start.is_some()
+                    {
+                        self.emit(at, Event::Pressed { key }, out);
+                    }
                 }
             }
             (_, other) => self.unread(other),
@@ -499,9 +514,41 @@ impl Parser {
         self.names.insert(id, name.to_string());
     }
 
-    /// The `who` list: `users` keyed by entity ID, each with `sName` and the
-    /// character ID in `ID`.
-    fn learn_who(&mut self, body: &Map<String, Value>) {
+    /// A line from the boss or the room.
+    fn boss_says(&mut self, at: f64, text: String, out: &mut Vec<Update>) {
+        self.state.boss_line = Some(Seen {
+            at: self.time(at),
+            text: text.clone(),
+        });
+        if self.start.is_some() {
+            self.emit(at, Event::Line { text }, out);
+        }
+    }
+
+    /// The class a player has on, from `who`, `initUserData(s)` and
+    /// `updateClass`. Before the fight it doesn't start the clock.
+    fn learn_class(&mut self, at: f64, player: &str, class: &str, out: &mut Vec<Update>) {
+        if class.is_empty() || self.state.classes.get(player).is_some_and(|c| c == class) {
+            return;
+        }
+        self.state
+            .classes
+            .insert(player.to_string(), class.to_string());
+        if self.start.is_some() {
+            self.emit(
+                at,
+                Event::Class {
+                    player: player.to_string(),
+                    class: class.to_string(),
+                },
+                out,
+            );
+        }
+    }
+
+    /// The `who` list: `users` keyed by entity ID, each with `sName`, the
+    /// class in `sClass` and the character ID in `ID`.
+    fn learn_who(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
         let Some(users) = body.get("users").and_then(Value::as_object) else {
             return;
         };
@@ -510,6 +557,9 @@ impl Parser {
                 self.learn(id.clone(), name);
                 if let Some(char_id) = user.get("ID").and_then(id_text) {
                     self.char_names.insert(char_id, name.to_string());
+                }
+                if let Some(class) = user.get("sClass").and_then(Value::as_str) {
+                    self.learn_class(at, name, class, out);
                 }
             }
         }
@@ -534,9 +584,9 @@ impl Parser {
     }
 
     /// One `initUserData`, or one entry of `initUserDatas`: `uid` (entity
-    /// ID) with `data.strUsername` and, for a player who just joined,
-    /// `data.CharID`.
-    fn learn_user_data(&mut self, body: &Map<String, Value>) {
+    /// ID) with `data.strUsername`, `data.strClassName` and, for a player who
+    /// just joined, `data.CharID`.
+    fn learn_user_data(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
         let data = body.get("data");
         let Some(name) = data
             .and_then(|d| d.get("strUsername"))
@@ -549,6 +599,12 @@ impl Parser {
         }
         if let Some(char_id) = data.and_then(|d| d.get("CharID")).and_then(id_text) {
             self.char_names.insert(char_id, name.to_string());
+        }
+        if let Some(class) = data
+            .and_then(|d| d.get("strClassName"))
+            .and_then(Value::as_str)
+        {
+            self.learn_class(at, name, class, out);
         }
     }
 
@@ -630,6 +686,20 @@ impl Parser {
                 }
             }
             self.update_boss(at, out);
+            // In a room with more than one, each by its number.
+            let several = self.peaks.len() > 1;
+            for (number, monster) in monsters {
+                if several && let Some(hp) = monster.get("intHP").and_then(Value::as_u64) {
+                    self.emit(
+                        at,
+                        Event::MonsterHp {
+                            monster: number.clone(),
+                            hp,
+                        },
+                        out,
+                    );
+                }
+            }
         }
         if let Some(players) = body.get("p").and_then(Value::as_object) {
             for (name, player) in players {
@@ -653,6 +723,7 @@ impl Parser {
             }
         }
         if let Some(anims) = body.get("anims").and_then(Value::as_array) {
+            self.actions(at, anims, out);
             for anim in anims {
                 let by_boss = anim
                     .get("cInf")
@@ -670,10 +741,17 @@ impl Parser {
                     .and_then(Value::as_str)
                     .is_some_and(|c| c.starts_with("m:"));
                 if let (true, Some(text)) = (by_monster, anim.get("msg").and_then(Value::as_str)) {
-                    self.state.boss_line = Some(Seen {
-                        at: self.time(at),
-                        text: text.to_string(),
-                    });
+                    // An attack on the whole party carries the line once for
+                    // each player it hits.
+                    let now = self.time(at);
+                    let again = self
+                        .state
+                        .boss_line
+                        .as_ref()
+                        .is_some_and(|l| l.at == now && l.text == text);
+                    if !again {
+                        self.boss_says(at, text.to_string(), out);
+                    }
                 }
             }
         }
@@ -711,6 +789,33 @@ impl Parser {
                 let by = one.get("cInf").and_then(Value::as_str).unwrap_or("");
                 self.hit(at, by, one, kind, None, out);
             }
+        }
+    }
+
+    /// Monsters' moves in one message's `anims`: one entry per target, so
+    /// the entries of one monster's move are put together.
+    fn actions(&mut self, at: f64, anims: &[Value], out: &mut Vec<Update>) {
+        let mut moves: Vec<(String, String, Vec<String>)> = Vec::new();
+        for anim in anims {
+            let text = |key: &str| anim.get(key).and_then(Value::as_str);
+            let Some(monster) = text("cInf").and_then(|c| c.strip_prefix("m:")) else {
+                continue;
+            };
+            let name = text("animStr").unwrap_or("");
+            let on = text("tInf")
+                .and_then(|t| t.strip_prefix("p:"))
+                .map(|id| self.player(id));
+            match moves.iter_mut().find(|(m, a, _)| m == monster && a == name) {
+                Some((_, _, targets)) => targets.extend(on),
+                None => moves.push((
+                    monster.to_string(),
+                    name.to_string(),
+                    on.into_iter().collect(),
+                )),
+            }
+        }
+        for (monster, anim, on) in moves {
+            self.emit(at, Event::Action { monster, anim, on }, out);
         }
     }
 
@@ -861,6 +966,9 @@ impl Parser {
         };
         let target = if let Some(monster) = target.strip_prefix("m:") {
             if !self.boss_is(monster) {
+                if on {
+                    self.other_taunt(at, monster, entry, out);
+                }
                 return;
             }
             Target::Boss
@@ -899,6 +1007,27 @@ impl Parser {
             } else {
                 self.aura_off(at, &target, &name, out);
             }
+        }
+    }
+
+    /// A taunt on another monster than the boss, such as a Grace Crystal.
+    fn other_taunt(&mut self, at: f64, monster: &str, entry: &Value, out: &mut Vec<Update>) {
+        let by = entry
+            .get("cInf")
+            .and_then(Value::as_str)
+            .and_then(|c| c.strip_prefix("p:"))
+            .map(|id| self.player(id));
+        let focus = aura_names(entry).into_iter().find(|a| a.name == TAUNT_AURA);
+        if let (Some(by), Some(focus)) = (by, focus) {
+            self.emit(
+                at,
+                Event::MonsterTaunt {
+                    monster: monster.to_string(),
+                    by,
+                    duration: focus.duration,
+                },
+                out,
+            );
         }
     }
 
@@ -972,13 +1101,15 @@ impl Parser {
         }
     }
 
-    /// `mtls` resets a monster's HP after a wipe or a respawn: the monster's
-    /// number in `id` and its HP in `o.intHP`. A boss reset starts the
-    /// phases again and clears its auras.
-    fn monster_reset(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
-        let Some(hp) = find_key(body, "intHP").and_then(Value::as_u64) else {
-            return;
-        };
+    /// `mtls` gives a monster's number in `id`. With `intState` in `o` it's a
+    /// reset after a wipe or a respawn, with the HP it's back to when that
+    /// comes along; a boss reset starts the phases again and clears its
+    /// auras. With `intHP` alone it's a change to its HP mid-fight, such as
+    /// a heal or Darkon's second bar (781 of these in the December 2026
+    /// recordings, none of them a reset).
+    fn monster_state(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
+        let hp = find_key(body, "intHP").and_then(Value::as_u64);
+        let reset = find_key(body, "intState").is_some();
         let number = body
             .get("id")
             .and_then(id_text)
@@ -986,9 +1117,39 @@ impl Parser {
         let Some(number) = number else {
             return;
         };
+        let is_boss = self.state.boss.as_deref() == Some(number.as_str());
+        let full = if is_boss {
+            self.config.boss_max_hp
+        } else {
+            None
+        }
+        .or_else(|| self.peaks.get(&number).copied());
+        let hp = if reset { hp.or(full) } else { hp };
+        if reset && self.start.is_some() {
+            self.emit(
+                at,
+                Event::MonsterReset {
+                    monster: number.clone(),
+                },
+                out,
+            );
+        }
+        let Some(hp) = hp else {
+            return;
+        };
         self.record_monster(&number, hp);
-        if self.state.boss.as_deref() != Some(number.as_str()) {
+        if !reset || !is_boss {
             self.update_boss(at, out);
+            if self.start.is_some() && self.peaks.len() > 1 {
+                self.emit(
+                    at,
+                    Event::MonsterHp {
+                        monster: number,
+                        hp,
+                    },
+                    out,
+                );
+            }
             return;
         }
         let names: Vec<String> = self.state.boss_auras.keys().cloned().collect();
@@ -1006,9 +1167,16 @@ impl Parser {
 
     /// `event` with `zoneSet`: `"A"` turns Queen Iona's zone on, `""` turns
     /// it off. Room-wide; it doesn't say who stands where.
-    fn room_event(&mut self, _at: f64, body: &Map<String, Value>) {
+    fn room_event(&mut self, at: f64, body: &Map<String, Value>, out: &mut Vec<Update>) {
         if let Some(zone) = find_key(body, "zoneSet").and_then(Value::as_str) {
-            self.state.zone = (!zone.is_empty()).then(|| zone.to_string());
+            let zone = zone.to_string();
+            let now = (!zone.is_empty()).then(|| zone.clone());
+            if self.state.zone != now {
+                self.state.zone = now;
+                if self.start.is_some() {
+                    self.emit(at, Event::Zone { zone }, out);
+                }
+            }
         }
     }
 
@@ -1264,6 +1432,20 @@ struct NewAura<'a> {
 
 /// Seconds within which HP 0 and `playerDeath` for one player are one death.
 const SAME_DEATH: f64 = 2.0;
+
+/// The key on the skill bar for a slot as sent: the auto attack is 1, the
+/// class's four skills are 2 to 5 and the potion is 6.
+pub fn skill_key(slot: &str) -> Option<u8> {
+    match slot {
+        "aa" => Some(1),
+        "a1" => Some(2),
+        "a2" => Some(3),
+        "a3" => Some(4),
+        "a4" => Some(5),
+        "i1" => Some(6),
+        _ => None,
+    }
+}
 
 /// A hit's kind from `type`, or from `typ` when there's no `type`.
 fn hit_kind(kind: Option<&str>, typ: Option<&str>) -> HitKind {

@@ -13,8 +13,9 @@ use serde::{Deserialize, Serialize};
 
 /// The `format` value in a timeline file's header.
 pub const FORMAT: &str = "battlebook-timeline";
-/// The timeline format version this build writes and reads.
-pub const VERSION: u32 = 1;
+/// The timeline format version this build writes. It reads this one and every
+/// version before it. Version 2 added the events from `Action` on.
+pub const VERSION: u32 = 2;
 
 /// Who an aura is on.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -72,11 +73,55 @@ pub enum Event {
         x: f64,
         y: f64,
     },
+    /// A monster made a move.
+    Action {
+        /// Its number in the room, as in `m:1`.
+        monster: String,
+        /// The animation's name, which tells the moves apart.
+        anim: String,
+        /// The players it was aimed at.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        on: Vec<String>,
+    },
+    /// Something the boss or the room said.
+    Line {
+        text: String,
+    },
+    /// One monster's HP in a room with several, such as a Grace Crystal's.
+    MonsterHp {
+        monster: String,
+        hp: u64,
+    },
+    /// A taunt on another monster than the boss.
+    MonsterTaunt {
+        monster: String,
+        by: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        duration: Option<f64>,
+    },
+    /// A monster went back to its start after a wipe or a respawn.
+    MonsterReset {
+        monster: String,
+    },
+    /// The room's zone, such as Dage's `A` or `B`. Empty once it's over.
+    Zone {
+        zone: String,
+    },
+    /// The class a player has on.
+    Class {
+        player: String,
+        class: String,
+    },
+    /// A skill you pressed, by its key on the skill bar: 1 for the auto
+    /// attack, 2 to 5 for the class's skills, 6 for the potion.
+    Pressed {
+        key: u8,
+    },
 }
 
 impl Event {
-    /// The player name this event carries, if any.
-    fn player_mut(&mut self) -> Option<&mut String> {
+    /// The player names this event carries.
+    fn players_mut(&mut self) -> Vec<&mut String> {
         match self {
             Event::AuraOn {
                 target: Target::Player(name),
@@ -89,8 +134,11 @@ impl Event {
             | Event::Taunt { by: name }
             | Event::Death { player: name }
             | Event::ZoneOwner { player: name, .. }
-            | Event::Moved { player: name, .. } => Some(name),
-            _ => None,
+            | Event::Moved { player: name, .. }
+            | Event::MonsterTaunt { by: name, .. }
+            | Event::Class { player: name, .. } => vec![name],
+            Event::Action { on, .. } => on.iter_mut().collect(),
+            _ => Vec::new(),
         }
     }
 }
@@ -129,7 +177,7 @@ pub enum TimelineError {
     #[error("line 1 isn't a BattleBook timeline header")]
     NotATimeline,
     #[error(
-        "the timeline is format version {0}; this BattleBook reads version {VERSION}. Update BattleBook to read it"
+        "the timeline is format version {0}; this BattleBook reads up to version {VERSION}. Update BattleBook to read it"
     )]
     NewerVersion(u32),
     #[error("line {line}: {message}")]
@@ -190,14 +238,14 @@ impl Timeline {
 
     /// A copy with player names swapped for `player1`, `player2` and so on,
     /// numbered in the order they first appear. The same name always gets
-    /// the same number.
+    /// the same number, in any mix of capitals: the game isn't consistent.
     pub fn anonymized(&self) -> Self {
         let mut numbers: HashMap<String, usize> = HashMap::new();
         let mut events = self.events.clone();
         for event in &mut events {
-            if let Some(name) = event.event.player_mut() {
+            for name in event.event.players_mut() {
                 let next = numbers.len() + 1;
-                let number = *numbers.entry(name.clone()).or_insert(next);
+                let number = *numbers.entry(name.to_lowercase()).or_insert(next);
                 *name = format!("player{number}");
             }
         }

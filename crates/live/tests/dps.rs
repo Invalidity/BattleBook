@@ -72,7 +72,10 @@ impl Fight {
 
     fn reset(&mut self, at: f64) {
         self.boss_hp = 1_000_000;
-        self.feed(at, &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":1000000}}"#));
+        self.feed(
+            at,
+            &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":1000000,"intState":1}}"#),
+        );
     }
 }
 
@@ -259,7 +262,7 @@ fn inferred_a_card_hp_above_the_real_hp_still_finds_the_reset() {
     feed(
         &mut parser,
         9.0,
-        &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":1000000}}"#),
+        &xt(r#"{"cmd":"mtls","id":1,"o":{"intHP":1000000,"intState":1}}"#),
     );
     assert_eq!(logger.attempts().len(), 2);
 }

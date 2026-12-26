@@ -24,7 +24,7 @@ fn messages() -> Vec<Message> {
         message(
             3.0,
             Direction::In,
-            r#"{"t":"xt","b":{"r":-1,"o":{"cmd":"updateClass","uid":271281,"unm":"Mossy Lantern","sClassName":"Legion Revenant"}}}"#,
+            r#"{"t":"xt","b":{"r":-1,"o":{"cmd":"showAuctionResult","uid":271281,"unm":"Mossy Lantern"}}}"#,
         ),
         message(
             4.0,
@@ -39,7 +39,7 @@ fn unread_commands_are_listed_by_count_with_scrubbed_examples() {
     let cleaned = clean(&messages(), &[]);
     let text = render_unread(&cleaned, "2026-12-17 00:00:00 UTC");
     let counts = text.find("  moveToCell: 2").expect(&text);
-    let other = text.find("  updateClass: 1").expect(&text);
+    let other = text.find("  showAuctionResult: 1").expect(&text);
     assert!(counts < other, "most often first:\n{text}");
     assert!(
         text.contains("    1.000s  out  %xt%zm%moveToCell%1%Enter%Spawn%"),

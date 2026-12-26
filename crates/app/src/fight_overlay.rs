@@ -8,6 +8,7 @@
 //! fight-state parser over a recording or a saved log.
 
 use battlebook_core::board::{BoardView, FightBoard};
+use battlebook_core::helper::{Helper, HelperBook};
 use battlebook_core::timeline::{TimedEvent, Timeline};
 use battlebook_core::ultras::Ultra;
 use battlebook_core::{TimingBook, UltraBook};
@@ -16,7 +17,7 @@ use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 /// How often the clock moves on, for countdowns between events.
-const REDRAW_EVERY: Duration = Duration::from_millis(200);
+const REDRAW_EVERY: Duration = Duration::from_millis(100);
 
 /// Something that fills a [`FightBoard`] as time passes.
 pub trait FightFeed: 'static {
@@ -74,13 +75,21 @@ pub fn board_for(book: &UltraBook, ultra: &str) -> FightBoard {
 }
 
 /// The board for a card, with the party list's watched auras from the
-/// built-in timings.
+/// built-in timings and the Ultra Helper for its boss.
 pub fn card_board(card: &Ultra) -> FightBoard {
     static TIMINGS: OnceLock<TimingBook> = OnceLock::new();
     // The app checks the built-in timings before any window opens, and a
     // core test checks they load.
     let timings = TIMINGS.get_or_init(|| TimingBook::bundled().expect("built-in timings load"));
-    FightBoard::new(card).with_watch(timings.watch_lists(&card.id))
+    static HELPER: OnceLock<HelperBook> = OnceLock::new();
+    let orders = HELPER.get_or_init(|| HelperBook::bundled().expect("built-in orders load"));
+    let helper = match orders.boss(&card.id) {
+        Some(boss) => Helper::new(boss.clone()),
+        None => Helper::plain(&card.id),
+    };
+    FightBoard::new(card)
+        .with_watch(timings.watch_lists(&card.id))
+        .with_helper(helper)
 }
 
 /// Runs a feed against the clock and holds what the widgets show.

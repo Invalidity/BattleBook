@@ -1,8 +1,9 @@
-//! The Ultra helper overlay as separate widgets: a slim boss strip, the
-//! party list, the taunt bar and one alert lane. Each is its own small window
-//! with its own anchor on the game window, like HunterPie's widgets. Their
-//! default places are the parts of AQW's screen the game leaves free, so they
-//! stay off the fight, the target frame and your own auras.
+//! The Ultra Helper overlay as separate widgets: the boss strip with the
+//! boss's own panel, the party list, the turn strip and one alert lane. Each
+//! is its own small window with its own anchor on the game window, like
+//! HunterPie's widgets. Their default places are the parts of AQW's screen
+//! the game leaves free, so they stay off the fight, the target frame and
+//! your own auras.
 //!
 //! Two modes, switched by the hotkey in the settings (`Ctrl+Shift+B` by
 //! default):
@@ -20,6 +21,7 @@
 //! systems have no game to follow, so the widgets sit on the primary
 //! display; that's only for building and testing.
 
+mod helper;
 pub mod layout;
 pub mod settings;
 #[cfg(windows)]
@@ -29,6 +31,9 @@ use crate::fight_overlay::{FightClock, FightFeed};
 use crate::icons::IconLibrary;
 use battlebook_core::Status;
 use battlebook_core::board::{AuraKind, AuraView, BoardView, FightBoard, PartyRow, aura_code};
+use battlebook_core::helper::PanelView;
+#[cfg(windows)]
+use battlebook_core::helper::Side;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -41,22 +46,25 @@ use std::time::{Duration, Instant};
 pub enum WidgetKind {
     Boss,
     Party,
-    Taunt,
+    /// What the boss does now, whose turn it is and what comes next, with
+    /// who holds Focus.
+    Turns,
     Alert,
     /// Your HP, mana and skill points, for AQW's Hide UI.
     Me,
 }
 
 impl WidgetKind {
-    pub const ALL: [Self; 5] = [Self::Boss, Self::Party, Self::Taunt, Self::Alert, Self::Me];
+    pub const ALL: [Self; 5] = [Self::Boss, Self::Party, Self::Turns, Self::Alert, Self::Me];
 
     /// The key in the settings file. New keys for the reworked widgets, so
-    /// places saved for the old boss card and taunt box don't carry over.
+    /// places saved for the old boss card, taunt box and taunt bar don't
+    /// carry over.
     pub fn id(self) -> &'static str {
         match self {
             Self::Boss => "boss_strip",
             Self::Party => "party",
-            Self::Taunt => "taunt_bar",
+            Self::Turns => "turn_strip",
             Self::Alert => "alerts",
             Self::Me => "your_bars",
         }
@@ -66,7 +74,7 @@ impl WidgetKind {
         match self {
             Self::Boss => "Boss",
             Self::Party => "Party",
-            Self::Taunt => "Taunt",
+            Self::Turns => "Turn strip",
             Self::Alert => "Alerts",
             Self::Me => "Your bars",
         }
@@ -76,9 +84,9 @@ impl WidgetKind {
     /// the peek view and the edit label fit.
     fn size(self) -> Size<Pixels> {
         match self {
-            Self::Boss => size(px(200.), px(108.)),
+            Self::Boss => size(px(200.), px(300.)),
             Self::Party => size(px(308.), px(340.)),
-            Self::Taunt => size(px(188.), px(56.)),
+            Self::Turns => size(px(300.), px(170.)),
             Self::Alert => size(px(188.), px(44.)),
             Self::Me => size(px(208.), px(88.)),
         }
@@ -86,30 +94,41 @@ impl WidgetKind {
 
     /// Where a widget goes until it's moved, on AQW's free space (game
     /// area about 960 by 580): the boss strip top right above the boss's
-    /// name, the party down the free left column, the taunt bar under the
-    /// Music button and the alerts under the taunt bar.
+    /// name, the party down the free left column, the turn strip under the
+    /// Music button and the alerts under the strip.
     pub fn default_placement(self) -> Placement {
         let (x, y, dx, dy) = match self {
             Self::Boss => (Edge::End, Edge::Start, -6, 40),
             Self::Party => (Edge::Start, Edge::Start, 6, 202),
-            Self::Taunt => (Edge::Middle, Edge::Start, 62, 88),
-            Self::Alert => (Edge::Middle, Edge::Start, 62, 134),
+            Self::Turns => (Edge::Middle, Edge::Start, 125, 88),
+            Self::Alert => (Edge::Middle, Edge::Start, 69, 238),
             // Where the game's own portrait is, which Hide UI hides.
             Self::Me => (Edge::Start, Edge::Start, 6, 40),
         };
         Placement { x, y, dx, dy }
     }
 
+    /// The party's place when the boss stands on the left: under the boss
+    /// strip on the right, so the list isn't on top of him.
+    pub fn right_placement(self) -> Option<Placement> {
+        (self == Self::Party).then_some(Placement {
+            x: Edge::End,
+            y: Edge::Start,
+            dx: -6,
+            dy: 176,
+        })
+    }
+
     /// Where a widget goes when docked: just outside the game window's
     /// frame, the boss strip on the right and the party and your bars on
-    /// the left. The taunt bar and alerts stay inside, near the fight.
+    /// the left. The turn strip and alerts stay inside, near the fight.
     pub fn docked_placement(self) -> Option<Placement> {
         let w = f32::from(self.size().width) as i32;
         let (x, y, dx, dy) = match self {
             Self::Boss => (Edge::End, Edge::Start, w + 8, 40),
             Self::Me => (Edge::Start, Edge::Start, -w - 8, 40),
             Self::Party => (Edge::Start, Edge::Start, -w - 8, 140),
-            Self::Taunt | Self::Alert => return None,
+            Self::Turns | Self::Alert => return None,
         };
         Some(Placement { x, y, dx, dy })
     }
@@ -125,8 +144,6 @@ pub enum Mode {
 pub const IDLE_AFTER: Duration = Duration::from_secs(4);
 /// A dimmed widget's opacity.
 pub const IDLE_OPACITY: f32 = 0.4;
-/// How long the taunt bar stays red after a taunt drops.
-pub const DROP_SHOWN_FOR: f64 = 3.0;
 
 const GOLD: u32 = 0xf2b544;
 const RED: u32 = 0xe0574a;
@@ -272,7 +289,9 @@ fn chip(a: &AuraView, icons: Option<&IconLibrary>, width: f32, text_up: f32) -> 
         }))
         .child(
             div().text_size(px(8. + text_up)).child(outlined(
+                // An aura that lasts for hours needs no countdown.
                 a.left
+                    .filter(|l| *l < 1000.0)
                     .map(|l| format!("{}", l.ceil() as u32))
                     .unwrap_or_default(),
                 TEXT,
@@ -309,6 +328,12 @@ fn boss(view: &BoardView, look: Look, icons: Option<&IconLibrary>) -> Option<Any
         format!("Ph {}", phase.number)
     };
     let hp = view.hp.as_ref().filter(|_| look.aqw_hide_ui);
+    let panel = view.helper.as_ref().and_then(|h| h.panel.as_ref());
+    // Darkon's and Gramiel's panels count down to the next phase already.
+    let panel_has_phases = matches!(
+        panel,
+        Some(PanelView::Darkon { .. } | PanelView::Gramiel { .. })
+    );
     Some(
         v_flex()
             .w(px(184.))
@@ -345,9 +370,11 @@ fn boss(view: &BoardView, look: Look, icons: Option<&IconLibrary>) -> Option<Any
                         .child(bar(px(184.), hp.fraction, RED)),
                 )
             })
+            .children(panel.map(helper::panel))
             .children(
                 view.next
                     .iter()
+                    .filter(|n| !(panel_has_phases && n.starts_with("Phase ")))
                     .take(2)
                     .map(|n| div().text_size(px(10.)).child(outlined(n.clone(), CYAN))),
             )
@@ -631,54 +658,6 @@ fn party(view: &BoardView, look: Look, icons: Option<&IconLibrary>) -> Option<An
     )
 }
 
-/// The taunt bar's state: holding, or dropped within [`DROP_SHOWN_FOR`].
-fn taunt_shown(view: &BoardView) -> Option<&battlebook_core::board::TauntView> {
-    view.taunt
-        .as_ref()
-        .filter(|t| t.holding || t.dropped_ago.is_some_and(|d| d < DROP_SHOWN_FOR))
-}
-
-fn taunt(view: &BoardView) -> Option<AnyElement> {
-    let t = taunt_shown(view)?;
-    let (line, color, fraction) = if t.holding {
-        (
-            format!("Taunt: {}", short_name(&t.by, 14)),
-            TEXT,
-            t.fraction,
-        )
-    } else {
-        (
-            format!("Taunt dropped: {}", short_name(&t.by, 12)),
-            0xffb4a8,
-            1.0,
-        )
-    };
-    Some(
-        v_flex()
-            .w(px(172.))
-            .gap(px(2.))
-            .child(
-                h_flex()
-                    .justify_between()
-                    .text_size(px(11.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(outlined(line, color))
-                    .when(t.holding, |el| {
-                        el.child(outlined(format!("{}s", t.left.ceil() as u32), GOLD))
-                    }),
-            )
-            .when(t.twice_in_a_row, |el| {
-                el.child(
-                    div()
-                        .text_size(px(9.))
-                        .child(outlined("Taunted twice in a row", 0xf6e3b4)),
-                )
-            })
-            .child(bar(px(172.), fraction, if t.holding { GOLD } else { RED }))
-            .into_any_element(),
-    )
-}
-
 /// One labelled bar of the Your bars widget.
 fn me_bar(
     label: &'static str,
@@ -770,8 +749,8 @@ fn idle_key(kind: WidgetKind, view: &BoardView) -> String {
             })
             .collect::<Vec<_>>()
             .join("|"),
-        WidgetKind::Taunt => taunt_shown(view)
-            .map(|t| format!("{}:{}", t.by, t.holding))
+        WidgetKind::Turns => helper::strip_shown(view)
+            .map(|s| format!("{:?}|{}|{}", s.mood, s.kicker, s.main))
             .unwrap_or_default(),
         WidgetKind::Alert => view.alert.clone().unwrap_or_default(),
         // Your own HP ticks don't count, as for the party.
@@ -794,6 +773,8 @@ pub struct WidgetView {
     /// Docked outside the game window, where the desktop shows through a
     /// see-through panel.
     docked: bool,
+    /// Placed on the right by itself, so its panel hangs from that edge.
+    on_right: bool,
     _redraw: Subscription,
 }
 
@@ -817,6 +798,7 @@ impl WidgetView {
             last_key: String::new(),
             changed_at: Instant::now(),
             docked: false,
+            on_right: false,
             _redraw: redraw,
         }
     }
@@ -838,9 +820,13 @@ impl WidgetView {
         self.body(cx).is_some()
     }
 
-    /// True when the widget is dimmed for being unchanged.
-    pub fn idle(&self) -> bool {
-        !self.solid()
+    /// True when the widget is dimmed for being unchanged. The strip and the
+    /// boss's panel don't dim while they count something down.
+    pub fn idle(&self, cx: &App) -> bool {
+        let counts = matches!(self.kind, WidgetKind::Turns | WidgetKind::Boss)
+            && helper::counting(self.clock.read(cx).view());
+        !counts
+            && !self.solid()
             && self.mode == Mode::Locked
             && !self.look.peeking
             && self.changed_at.elapsed() >= IDLE_AFTER
@@ -860,12 +846,19 @@ impl WidgetView {
         }
     }
 
+    pub fn set_on_right(&mut self, on_right: bool, cx: &mut Context<Self>) {
+        if self.on_right != on_right {
+            self.on_right = on_right;
+            cx.notify();
+        }
+    }
+
     fn body(&self, cx: &App) -> Option<AnyElement> {
         let view = self.clock.read(cx).view();
         match self.kind {
             WidgetKind::Boss => boss(view, self.look, self.icons.as_ref()),
             WidgetKind::Party => party(view, self.look, self.icons.as_ref()),
-            WidgetKind::Taunt => taunt(view),
+            WidgetKind::Turns => helper::strip(view),
             WidgetKind::Alert => alert(view),
             WidgetKind::Me => me(view, self.look),
         }
@@ -887,16 +880,16 @@ impl Render for WidgetView {
         let show_body = body.is_some();
         let editing = self.mode == Mode::Edit;
         let look = self.look;
-        let dropped = self.kind == WidgetKind::Taunt
-            && taunt_shown(self.clock.read(cx).view()).is_some_and(|t| !t.holding);
+        let strip = (self.kind == WidgetKind::Turns)
+            .then(|| self.clock.read(cx).view())
+            .and_then(helper::strip_shown);
+        // A dashed frame while the strip goes by the clock.
+        let unsure = strip.is_some_and(|s| s.unsure.is_some());
         let solid = self.solid();
-        let panel_bg = match (dropped, look.style) {
-            _ if solid && dropped => Some(Hsla::from(rgb(0x6e1814))),
+        let panel_bg = match look.style {
             _ if solid => Some(Hsla::from(rgb(PANEL))),
-            (true, Style::Compact) => Some(Hsla::from(rgb(0x6e1814)).opacity(0.72)),
-            (true, Style::Minimal) => Some(Hsla::from(rgb(0x6e1814)).opacity(0.35)),
-            (false, Style::Compact) => Some(Hsla::from(rgb(PANEL)).opacity(look.opacity)),
-            (false, Style::Minimal) => None,
+            Style::Compact => Some(Hsla::from(rgb(PANEL)).opacity(look.opacity)),
+            Style::Minimal => None,
         };
         let panel = v_flex()
             .gap_1()
@@ -905,8 +898,8 @@ impl Render for WidgetView {
             .rounded(px(7.))
             .text_color(rgb(TEXT))
             .when_some(panel_bg, |el, bg| el.bg(bg))
-            .map(|el| match (editing, dropped, look.style) {
-                (true, _, _) => {
+            .map(|el| match (editing, look.style) {
+                (true, _) => {
                     el.border_1()
                         .border_color(rgb(GOLD))
                         .child(div().text_size(px(10.)).child(outlined(
@@ -914,14 +907,14 @@ impl Render for WidgetView {
                             GOLD,
                         )))
                 }
-                (false, true, _) => el.border_1().border_color(rgb(RED)),
-                (false, false, _) if solid => el
+                (false, _) if unsure => el.border_1().border_dashed().border_color(rgb(0xffcf70)),
+                (false, _) if solid => el
                     .border_1()
                     .border_color(Hsla::from(rgb(0xffffff)).opacity(0.08)),
-                (false, false, Style::Compact) => el
+                (false, Style::Compact) => el
                     .border_1()
                     .border_color(Hsla::from(rgb(0xffffff)).opacity(0.08)),
-                (false, false, Style::Minimal) => el,
+                (false, Style::Minimal) => el,
             })
             .map(|el| match body {
                 Some(body) => el.child(body),
@@ -932,13 +925,19 @@ impl Render for WidgetView {
                 ),
             });
         let show = editing || show_body;
-        let opacity = if self.idle() { IDLE_OPACITY } else { 1.0 };
+        let opacity = if self.idle(cx) { IDLE_OPACITY } else { 1.0 };
         div()
             .id("widget")
             .size_full()
             .flex()
             .flex_col()
-            .items_start()
+            .map(|el| {
+                if self.on_right {
+                    el.items_end()
+                } else {
+                    el.items_start()
+                }
+            })
             .opacity(opacity)
             .when(editing, |el| {
                 el.cursor_move()
@@ -981,7 +980,7 @@ const ZONES: [(f32, f32, f32, f32, &str, ZoneKind); 11] = [
     (636., 546., 324., 39., "Menu", ZoneKind::Game),
     (5., 202., 236., 208., "Free: left column", ZoneKind::Free),
     (760., 38., 198., 74., "Free: top right", ZoneKind::Free),
-    (452., 86., 178., 64., "Free: under Music", ZoneKind::Free),
+    (452., 86., 306., 124., "Free: under Music", ZoneKind::Free),
     (612., 480., 100., 46., "Free", ZoneKind::Free),
 ];
 
@@ -1430,6 +1429,13 @@ impl OverlayController {
 
         let dragging = self.mode == Mode::Edit && win::left_button_down();
         let screen = self.game.and_then(win::work_area);
+        let party_right = self
+            .clock
+            .read(cx)
+            .view()
+            .helper
+            .as_ref()
+            .is_some_and(|h| h.party_side == Side::Right);
         let mut dropped = false;
         for w in &mut self.widgets {
             let visible = game.is_some();
@@ -1453,12 +1459,13 @@ impl OverlayController {
                 places.insert(w.kind.id().into(), placement);
                 dropped = true;
             }
-            let inside = self
-                .settings
-                .widgets
-                .get(w.kind.id())
-                .copied()
-                .unwrap_or(w.kind.default_placement());
+            let moved = self.settings.widgets.get(w.kind.id()).copied();
+            // A place you picked stays, whichever side the boss is on.
+            let right = w
+                .kind
+                .right_placement()
+                .filter(|_| party_right && moved.is_none());
+            let inside = moved.or(right).unwrap_or(w.kind.default_placement());
             let docked = w
                 .kind
                 .docked_placement()
@@ -1472,6 +1479,9 @@ impl OverlayController {
                 });
             let (x, y, is_docked) =
                 layout::choose(docked, inside, game, screen.unwrap_or(game), now.w, now.h);
+            let on_right = right.is_some() && !is_docked;
+            w.view
+                .update(cx, |view, cx| view.set_on_right(on_right, cx));
             if w.docked != is_docked {
                 w.docked = is_docked;
                 w.view.update(cx, |view, cx| view.set_docked(is_docked, cx));

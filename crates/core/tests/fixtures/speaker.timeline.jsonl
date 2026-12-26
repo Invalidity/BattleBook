@@ -1,0 +1,416 @@
+{"format":"battlebook-timeline","version":2,"ultra":"ultraspeaker"}
+{"at":0.0,"type":"class","player":"player1","class":"Verus DoomKnight"}
+{"at":0.0,"type":"class","player":"player2","class":"Lord of Order"}
+{"at":0.0,"type":"class","player":"player3","class":"Legion Revenant"}
+{"at":0.0,"type":"class","player":"player4","class":"ArchPaladin"}
+{"at":0.0,"type":"boss_hp","hp":9996560,"max_hp":10000000}
+{"at":0.18,"type":"action","monster":"1","anim":"Shadowflame","on":["player4"]}
+{"at":1.36,"type":"boss_hp","hp":9987096,"max_hp":10000000}
+{"at":2.31,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":2.57,"type":"boss_hp","hp":9981606,"max_hp":10000000}
+{"at":2.93,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":3.62,"type":"boss_hp","hp":9970682,"max_hp":10000000}
+{"at":4.4,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":4.62,"type":"boss_hp","hp":9952748,"max_hp":10000000}
+{"at":5.74,"type":"boss_hp","hp":9896562,"max_hp":10000000}
+{"at":6.3,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":6.3,"type":"line","text":"I will make you see the truth."}
+{"at":6.72,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":6.9,"type":"boss_hp","hp":9809219,"max_hp":10000000}
+{"at":7.78,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":7.78,"type":"taunt","by":"player2"}
+{"at":7.96,"type":"boss_hp","hp":9640303,"max_hp":10000000}
+{"at":8.16,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":8.16,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":8.16,"type":"taunt","by":"player3"}
+{"at":8.35,"type":"aura_on","target":{"player":"player3"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":8.35,"type":"action","monster":"1","anim":"Magic","on":["player3"]}
+{"at":8.91,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":9.13,"type":"boss_hp","hp":9575533,"max_hp":10000000}
+{"at":9.13,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":9.31,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":10.26,"type":"boss_hp","hp":9509003,"max_hp":10000000}
+{"at":11.96,"type":"boss_hp","hp":9415827,"max_hp":10000000}
+{"at":13.35,"type":"boss_hp","hp":9344432,"max_hp":10000000}
+{"at":13.35,"type":"aura_on","target":{"player":"player3"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":13.35,"type":"action","monster":"1","anim":"Absorption","on":["player3"]}
+{"at":14.33,"type":"zone","zone":"A"}
+{"at":14.33,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":14.33,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":14.7,"type":"boss_hp","hp":9263901,"max_hp":10000000}
+{"at":14.89,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":15.9,"type":"boss_hp","hp":9545483,"max_hp":10000000}
+{"at":17.44,"type":"zone","zone":""}
+{"at":17.61,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":17.93,"type":"boss_hp","hp":9545163,"max_hp":10000000}
+{"at":18.59,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":18.59,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":18.59,"type":"line","text":"I will make you see the truth."}
+{"at":19.15,"type":"boss_hp","hp":9531896,"max_hp":10000000}
+{"at":19.63,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":19.63,"type":"taunt","by":"player4"}
+{"at":20.01,"type":"aura_off","target":{"player":"player3"},"name":"Stasis"}
+{"at":20.24,"type":"boss_hp","hp":9503887,"max_hp":10000000}
+{"at":20.62,"type":"aura_on","target":{"player":"player4"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":20.62,"type":"action","monster":"1","anim":"Magic","on":["player4"]}
+{"at":21.02,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":21.48,"type":"boss_hp","hp":9416754,"max_hp":10000000}
+{"at":21.67,"type":"action","monster":"1","anim":"Shadowflame","on":["player4","player3","player2","player1"]}
+{"at":22.67,"type":"boss_hp","hp":9342284,"max_hp":10000000}
+{"at":22.86,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":22.86,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":22.86,"type":"taunt","by":"player2"}
+{"at":23.05,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":23.72,"type":"boss_hp","hp":9253354,"max_hp":10000000}
+{"at":23.72,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":23.72,"type":"line","text":"You shall listen."}
+{"at":24.53,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":24.92,"type":"boss_hp","hp":9184225,"max_hp":10000000}
+{"at":25.12,"type":"aura_off","target":{"player":"player3"},"name":"Magia Burn"}
+{"at":25.67,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":25.67,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":26.05,"type":"boss_hp","hp":9098206,"max_hp":10000000}
+{"at":26.62,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":26.62,"type":"line","text":"I will make you see the truth."}
+{"at":28.25,"type":"boss_hp","hp":9016524,"max_hp":10000000}
+{"at":28.25,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":28.25,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":28.74,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":28.74,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":29.17,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":29.56,"type":"boss_hp","hp":8884432,"max_hp":10000000}
+{"at":29.74,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":30.15,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":30.67,"type":"boss_hp","hp":8830422,"max_hp":10000000}
+{"at":31.57,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":31.75,"type":"action","monster":"1","anim":"Shadowflame","on":["player2","player3","player4","player1"]}
+{"at":32.13,"type":"boss_hp","hp":8737655,"max_hp":10000000}
+{"at":32.13,"type":"aura_off","target":{"player":"player2"},"name":"Stasis"}
+{"at":33.15,"type":"boss_hp","hp":8680779,"max_hp":10000000}
+{"at":33.15,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":33.72,"type":"zone","zone":"A"}
+{"at":33.72,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":33.72,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":34.28,"type":"boss_hp","hp":8513109,"max_hp":10000000}
+{"at":34.87,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":35.29,"type":"boss_hp","hp":8466327,"max_hp":10000000}
+{"at":36.52,"type":"boss_hp","hp":8454352,"max_hp":10000000}
+{"at":36.71,"type":"zone","zone":""}
+{"at":36.71,"type":"aura_on","target":{"player":"player3"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":36.71,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":37.32,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":37.32,"type":"aura_off","target":{"player":"player4"},"name":"Magia Burn"}
+{"at":37.7,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":37.7,"type":"taunt","by":"player3"}
+{"at":37.7,"type":"boss_hp","hp":8453607,"max_hp":10000000}
+{"at":37.7,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":37.7,"type":"line","text":"You shall listen."}
+{"at":38.53,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":38.71,"type":"boss_hp","hp":8387317,"max_hp":10000000}
+{"at":39.53,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":39.7,"type":"aura_on","target":{"player":"player3"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":39.7,"type":"action","monster":"1","anim":"Absorption","on":["player3"]}
+{"at":40.16,"type":"boss_hp","hp":8334409,"max_hp":10000000}
+{"at":40.72,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":40.72,"type":"line","text":"I will make you see the truth."}
+{"at":41.66,"type":"boss_hp","hp":8260955,"max_hp":10000000}
+{"at":42.18,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":42.79,"type":"boss_hp","hp":8217559,"max_hp":10000000}
+{"at":42.79,"type":"aura_on","target":{"player":"player3"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":42.79,"type":"action","monster":"1","anim":"Magic","on":["player3"]}
+{"at":43.88,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":43.88,"type":"boss_hp","hp":8160423,"max_hp":10000000}
+{"at":44.25,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":44.78,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":44.97,"type":"boss_hp","hp":8120759,"max_hp":10000000}
+{"at":45.38,"type":"aura_off","target":{"player":"player2"},"name":"Magia Burn"}
+{"at":45.8,"type":"action","monster":"1","anim":"Shadowflame","on":["player2","player3","player1","player4"]}
+{"at":46.26,"type":"boss_hp","hp":8071107,"max_hp":10000000}
+{"at":46.46,"type":"aura_off","target":{"player":"player3"},"name":"Stasis"}
+{"at":47.2,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":47.39,"type":"boss_hp","hp":7961395,"max_hp":10000000}
+{"at":47.96,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":47.96,"type":"line","text":"I will make you see the truth."}
+{"at":48.51,"type":"boss_hp","hp":7891967,"max_hp":10000000}
+{"at":49.17,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":49.17,"type":"taunt","by":"player2"}
+{"at":49.36,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":49.78,"type":"boss_hp","hp":7871940,"max_hp":10000000}
+{"at":49.96,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":49.96,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":50.71,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":50.91,"type":"boss_hp","hp":7764383,"max_hp":10000000}
+{"at":50.91,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":50.91,"type":"line","text":"You shall listen."}
+{"at":52.1,"type":"boss_hp","hp":7660437,"max_hp":10000000}
+{"at":52.89,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":52.89,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":52.89,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":53.3,"type":"boss_hp","hp":7594837,"max_hp":10000000}
+{"at":53.91,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":53.91,"type":"zone","zone":"A"}
+{"at":53.91,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":53.91,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":54.53,"type":"boss_hp","hp":7512412,"max_hp":10000000}
+{"at":55.35,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":55.91,"type":"boss_hp","hp":7423151,"max_hp":10000000}
+{"at":56.51,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":57.02,"type":"boss_hp","hp":7381644,"max_hp":10000000}
+{"at":57.02,"type":"zone","zone":""}
+{"at":57.02,"type":"aura_on","target":{"player":"player4"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":57.02,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":57.95,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":57.95,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":57.95,"type":"line","text":"I will make you see the truth."}
+{"at":58.15,"type":"boss_hp","hp":7349391,"max_hp":10000000}
+{"at":59.09,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":59.09,"type":"taunt","by":"player4"}
+{"at":59.27,"type":"boss_hp","hp":7312335,"max_hp":10000000}
+{"at":59.47,"type":"aura_off","target":{"player":"player3"},"name":"Magia Burn"}
+{"at":59.47,"type":"aura_off","target":{"player":"player2"},"name":"Stasis"}
+{"at":60.08,"type":"aura_on","target":{"player":"player4"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":60.08,"type":"action","monster":"1","anim":"Magic","on":["player4"]}
+{"at":60.46,"type":"boss_hp","hp":7236564,"max_hp":10000000}
+{"at":61.01,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player4","player1"]}
+{"at":61.01,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":61.63,"type":"boss_hp","hp":7015415,"max_hp":10000000}
+{"at":62.85,"type":"boss_hp","hp":6959515,"max_hp":10000000}
+{"at":63.04,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":63.04,"type":"line","text":"You shall listen."}
+{"at":63.45,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":63.93,"type":"boss_hp","hp":6891591,"max_hp":10000000}
+{"at":64.3,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":64.3,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":64.3,"type":"taunt","by":"player3"}
+{"at":64.67,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":65.05,"type":"aura_on","target":{"player":"player3"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":65.05,"type":"action","monster":"1","anim":"Absorption","on":["player3"]}
+{"at":65.05,"type":"boss_hp","hp":6786186,"max_hp":10000000}
+{"at":65.98,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":65.98,"type":"line","text":"I will make you see the truth."}
+{"at":66.17,"type":"boss_hp","hp":6760489,"max_hp":10000000}
+{"at":66.54,"type":"aura_off","target":{"player":"player2"},"name":"Magia Burn"}
+{"at":67.35,"type":"boss_hp","hp":6599125,"max_hp":10000000}
+{"at":68.18,"type":"aura_on","target":{"player":"player3"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":68.18,"type":"action","monster":"1","anim":"Magic","on":["player3"]}
+{"at":68.39,"type":"boss_hp","hp":6501322,"max_hp":10000000}
+{"at":68.55,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":69.15,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":69.66,"type":"boss_hp","hp":6375782,"max_hp":10000000}
+{"at":70.61,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":70.61,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":70.8,"type":"boss_hp","hp":6285341,"max_hp":10000000}
+{"at":71.17,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":71.59,"type":"aura_off","target":{"player":"player3"},"name":"Stasis"}
+{"at":72.32,"type":"boss_hp","hp":6211820,"max_hp":10000000}
+{"at":72.54,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":73.12,"type":"zone","zone":"A"}
+{"at":73.12,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":73.12,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":73.39,"type":"boss_hp","hp":5900938,"max_hp":10000000}
+{"at":74.58,"type":"boss_hp","hp":5858417,"max_hp":10000000}
+{"at":74.82,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":76.08,"type":"boss_hp","hp":6172521,"max_hp":10000000}
+{"at":76.12,"type":"zone","zone":""}
+{"at":76.28,"type":"aura_on","target":{"player":"player2"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":76.28,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":76.28,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":76.69,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":76.69,"type":"taunt","by":"player2"}
+{"at":76.69,"type":"aura_off","target":{"player":"player4"},"name":"Magia Burn"}
+{"at":77.44,"type":"boss_hp","hp":6113409,"max_hp":10000000}
+{"at":77.44,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":78.57,"type":"boss_hp","hp":6044523,"max_hp":10000000}
+{"at":79.23,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":79.23,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":79.42,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":79.6,"type":"boss_hp","hp":5970072,"max_hp":10000000}
+{"at":80.17,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":80.17,"type":"line","text":"I will make you see the truth."}
+{"at":80.73,"type":"boss_hp","hp":5875953,"max_hp":10000000}
+{"at":81.76,"type":"boss_hp","hp":5849209,"max_hp":10000000}
+{"at":81.76,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":81.76,"type":"aura_off","target":{"player":"player3"},"name":"Sanctity"}
+{"at":82.35,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":82.35,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":82.78,"type":"boss_hp","hp":5761668,"max_hp":10000000}
+{"at":82.78,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":83.15,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":83.34,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":84.27,"type":"boss_hp","hp":5698773,"max_hp":10000000}
+{"at":84.32,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":84.79,"type":"aura_off","target":{"player":"player3"},"name":"Magia Burn"}
+{"at":85.37,"type":"action","monster":"1","anim":"Shadowflame","on":["player1","player3","player2","player4"]}
+{"at":85.81,"type":"boss_hp","hp":5621850,"max_hp":10000000}
+{"at":85.81,"type":"aura_off","target":{"player":"player2"},"name":"Stasis"}
+{"at":86.23,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":87.07,"type":"boss_hp","hp":5342227,"max_hp":10000000}
+{"at":87.26,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":87.26,"type":"line","text":"I will make you see the truth."}
+{"at":88.07,"type":"boss_hp","hp":5275123,"max_hp":10000000}
+{"at":88.45,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":88.45,"type":"taunt","by":"player2"}
+{"at":89.2,"type":"boss_hp","hp":5180749,"max_hp":10000000}
+{"at":89.39,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":89.39,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":89.87,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":90.24,"type":"boss_hp","hp":5111261,"max_hp":10000000}
+{"at":90.43,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":90.43,"type":"line","text":"You shall listen."}
+{"at":91.41,"type":"boss_hp","hp":5051726,"max_hp":10000000}
+{"at":92.47,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":92.47,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":92.47,"type":"boss_hp","hp":4937312,"max_hp":10000000}
+{"at":93.08,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":93.33,"type":"zone","zone":"A"}
+{"at":93.49,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":93.49,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":93.68,"type":"boss_hp","hp":4878635,"max_hp":10000000}
+{"at":95.03,"type":"boss_hp","hp":4856351,"max_hp":10000000}
+{"at":95.03,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":95.89,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":96.28,"type":"boss_hp","hp":4825201,"max_hp":10000000}
+{"at":96.28,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":96.46,"type":"zone","zone":""}
+{"at":96.46,"type":"aura_on","target":{"player":"player1"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":96.46,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":97.43,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":97.43,"type":"line","text":"I will make you see the truth."}
+{"at":97.66,"type":"boss_hp","hp":4713887,"max_hp":10000000}
+{"at":99.02,"type":"boss_hp","hp":4514084,"max_hp":10000000}
+{"at":99.02,"type":"aura_off","target":{"player":"player2"},"name":"Stasis"}
+{"at":99.39,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":99.39,"type":"aura_on","target":{"player":"player4"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":99.39,"type":"action","monster":"1","anim":"Magic","on":["player4"]}
+{"at":100.03,"type":"boss_hp","hp":4409924,"max_hp":10000000}
+{"at":100.41,"type":"action","monster":"1","anim":"Shadowflame","on":["player4","player3","player2","player1"]}
+{"at":101.05,"type":"boss_hp","hp":4343750,"max_hp":10000000}
+{"at":102.21,"type":"boss_hp","hp":4165874,"max_hp":10000000}
+{"at":102.43,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":102.43,"type":"line","text":"You shall listen."}
+{"at":102.82,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":103.09,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":103.09,"type":"taunt","by":"player2"}
+{"at":103.44,"type":"boss_hp","hp":4093818,"max_hp":10000000}
+{"at":104.49,"type":"boss_hp","hp":4044077,"max_hp":10000000}
+{"at":104.49,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":104.49,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":105.04,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":105.47,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":105.47,"type":"line","text":"I will make you see the truth."}
+{"at":105.84,"type":"boss_hp","hp":3905761,"max_hp":10000000}
+{"at":106.21,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":107.12,"type":"boss_hp","hp":3832406,"max_hp":10000000}
+{"at":107.49,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":107.49,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":108.28,"type":"boss_hp","hp":3681500,"max_hp":10000000}
+{"at":108.57,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":109.35,"type":"boss_hp","hp":3590277,"max_hp":10000000}
+{"at":109.54,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":110.1,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":110.5,"type":"boss_hp","hp":3527724,"max_hp":10000000}
+{"at":110.61,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":111.54,"type":"boss_hp","hp":3353476,"max_hp":10000000}
+{"at":112.11,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":112.56,"type":"zone","zone":"A"}
+{"at":112.56,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":112.56,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":112.74,"type":"boss_hp","hp":3163830,"max_hp":10000000}
+{"at":112.74,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":113.77,"type":"boss_hp","hp":3092785,"max_hp":10000000}
+{"at":115.08,"type":"boss_hp","hp":2918129,"max_hp":10000000}
+{"at":115.08,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":115.65,"type":"zone","zone":""}
+{"at":115.65,"type":"aura_on","target":{"player":"player3"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":115.65,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":116.07,"type":"aura_off","target":{"player":"player4"},"name":"Magia Burn"}
+{"at":116.26,"type":"boss_hp","hp":2867757,"max_hp":10000000}
+{"at":116.26,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":116.63,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":116.63,"type":"line","text":"You shall listen."}
+{"at":117.01,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":117.01,"type":"taunt","by":"player3"}
+{"at":117.58,"type":"boss_hp","hp":2823073,"max_hp":10000000}
+{"at":118.73,"type":"boss_hp","hp":2745715,"max_hp":10000000}
+{"at":118.73,"type":"aura_on","target":{"player":"player3"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":118.73,"type":"action","monster":"1","anim":"Absorption","on":["player3"]}
+{"at":119.77,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":119.77,"type":"line","text":"I will make you see the truth."}
+{"at":119.96,"type":"boss_hp","hp":2566933,"max_hp":10000000}
+{"at":120.14,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":121.14,"type":"boss_hp","hp":2514169,"max_hp":10000000}
+{"at":121.33,"type":"aura_off","target":{"player":"player2"},"name":"Sanctity"}
+{"at":121.7,"type":"aura_on","target":{"player":"player3"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":121.7,"type":"action","monster":"1","anim":"Magic","on":["player3"]}
+{"at":122.14,"type":"boss_hp","hp":2381911,"max_hp":10000000}
+{"at":122.74,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":123.09,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":123.27,"type":"boss_hp","hp":2293038,"max_hp":10000000}
+{"at":123.27,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":124.32,"type":"boss_hp","hp":2222996,"max_hp":10000000}
+{"at":124.32,"type":"aura_off","target":{"player":"player2"},"name":"Magia Burn"}
+{"at":124.76,"type":"action","monster":"1","anim":"Shadowflame","on":["player2","player3","player1","player4"]}
+{"at":125.17,"type":"aura_off","target":{"player":"player3"},"name":"Stasis"}
+{"at":125.36,"type":"boss_hp","hp":1982207,"max_hp":10000000}
+{"at":125.74,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":126.49,"type":"boss_hp","hp":1888559,"max_hp":10000000}
+{"at":126.68,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":126.68,"type":"line","text":"I will make you see the truth."}
+{"at":127.88,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":127.88,"type":"taunt","by":"player2"}
+{"at":128.06,"type":"boss_hp","hp":1682513,"max_hp":10000000}
+{"at":128.25,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":128.87,"type":"aura_on","target":{"player":"player2"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":128.87,"type":"action","monster":"1","anim":"Magic","on":["player2"]}
+{"at":129.05,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":129.19,"type":"boss_hp","hp":1584371,"max_hp":10000000}
+{"at":129.91,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":129.91,"type":"line","text":"You shall listen."}
+{"at":130.47,"type":"boss_hp","hp":1479326,"max_hp":10000000}
+{"at":131.59,"type":"boss_hp","hp":1254221,"max_hp":10000000}
+{"at":131.78,"type":"aura_on","target":{"player":"player2"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":131.78,"type":"action","monster":"1","anim":"Absorption","on":["player2"]}
+{"at":132.56,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":132.75,"type":"boss_hp","hp":1173831,"max_hp":10000000}
+{"at":132.75,"type":"zone","zone":"A"}
+{"at":132.75,"type":"action","monster":"1","anim":"PowerUp"}
+{"at":132.75,"type":"line","text":"All stand equal beneath the eyes of the Eternal."}
+{"at":133.9,"type":"boss_hp","hp":1108423,"max_hp":10000000}
+{"at":134.27,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":134.91,"type":"boss_hp","hp":1066865,"max_hp":10000000}
+{"at":135.4,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":135.91,"type":"zone","zone":""}
+{"at":135.91,"type":"aura_on","target":{"player":"player4"},"name":"Sanctity","duration":45.0,"from_monster":true}
+{"at":135.91,"type":"action","monster":"1","anim":"Attack2","on":["player3","player2","player1","player4"]}
+{"at":136.1,"type":"boss_hp","hp":980670,"max_hp":10000000}
+{"at":136.85,"type":"action","monster":"1","anim":"ChargeB"}
+{"at":136.85,"type":"line","text":"I will make you see the truth."}
+{"at":137.01,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":137.07,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":137.07,"type":"taunt","by":"player4"}
+{"at":137.22,"type":"boss_hp","hp":875442,"max_hp":10000000}
+{"at":138.29,"type":"boss_hp","hp":842302,"max_hp":10000000}
+{"at":138.29,"type":"aura_off","target":{"player":"player3"},"name":"Magia Burn"}
+{"at":138.29,"type":"aura_off","target":{"player":"player2"},"name":"Stasis"}
+{"at":138.87,"type":"aura_on","target":{"player":"player4"},"name":"Magia Burn","duration":16.0,"from_monster":true}
+{"at":138.87,"type":"action","monster":"1","anim":"Magic","on":["player4"]}
+{"at":139.31,"type":"boss_hp","hp":642778,"max_hp":10000000}
+{"at":139.5,"type":"aura_on","target":"boss","name":"Decay","duration":2.0}
+{"at":139.83,"type":"action","monster":"1","anim":"Shadowflame","on":["player3","player2","player1","player4"]}
+{"at":140.36,"type":"boss_hp","hp":567266,"max_hp":10000000}
+{"at":141.59,"type":"boss_hp","hp":398627,"max_hp":10000000}
+{"at":141.99,"type":"action","monster":"1","anim":"ChargeA"}
+{"at":141.99,"type":"line","text":"You shall listen."}
+{"at":142.59,"type":"boss_hp","hp":249851,"max_hp":10000000}
+{"at":142.59,"type":"aura_off","target":"boss","name":"Decay"}
+{"at":142.59,"type":"aura_off","target":{"player":"player1"},"name":"Sanctity"}
+{"at":142.77,"type":"aura_off","target":"boss","name":"Focus"}
+{"at":142.77,"type":"aura_on","target":"boss","name":"Focus","duration":6.0}
+{"at":142.77,"type":"taunt","by":"player3"}
+{"at":143.19,"type":"aura_on","target":"boss","name":"Decay","duration":3.0}
+{"at":143.76,"type":"boss_hp","hp":145644,"max_hp":10000000}
+{"at":143.95,"type":"aura_on","target":{"player":"player3"},"name":"Stasis","duration":6.0,"from_monster":true}
+{"at":143.95,"type":"action","monster":"1","anim":"Absorption","on":["player3"]}
+{"at":144.82,"type":"boss_hp","hp":41466,"max_hp":10000000}
+{"at":144.82,"type":"boss_hp","hp":0,"max_hp":10000000}
+{"at":145.42,"type":"aura_off","target":{"player":"player2"},"name":"Magia Burn"}
