@@ -1,8 +1,7 @@
 //! Fight events and the timeline file that records them.
 //!
-//! The overlay's replay and live modes both run on these events, and the
-//! practice modes use them with the live module turned off, which is why
-//! they live in `core`. See docs/wiki/Live-capture-plan.md, "Timeline files".
+//! The overlay runs on these events. They live in `core` so tests can play
+//! a recorded fight without the live module. See docs/wiki/Live-capture-plan.md, "Timeline files".
 //!
 //! A timeline file is JSON lines: a header object, then one event per line
 //! with its time in seconds since the fight started. It holds events, not

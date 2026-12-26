@@ -230,8 +230,8 @@ entity ID; the `who` list ties entity IDs to names and classes.
 | Zone assignment | `event` with `zoneSet` (Queen Iona) | Room-wide only | `ZoneOwner { zone, player }` |
 | Position | `%xt%uotls%` with `tx`, `ty`; your own moves as `%xt%zm%mv%` | Yes | `Moved { player, x, y }` |
 
-The event types live in `core`, not in `live`, so the overlay's practice and
-replay modes can use them with the live module turned off.
+The event types live in `core`, not in `live`, so tests can play a recorded
+fight through the overlay without the live module.
 
 ## The parser
 
@@ -336,8 +336,7 @@ update, rather than half-read.
 1. Fill in the "What we know" table from the capture. Done for the runs of
    14 to 16 December 2026; phase changes, missed taunts and Speaker still
    need a capture.
-2. If the traffic is encrypted: drop Phase 3, delete the `live` crate, and
-   keep the overlay's guided and replay modes.
+2. If the traffic is encrypted: drop Phase 3 and delete the `live` crate.
 3. If it's plain text: write the parser against the saved text captures as
    test fixtures, then wire it to the overlay. The parser is in, and a daily
    run confirmed most of its fields; an Ultra fight with phase changes and

@@ -41,7 +41,7 @@ source and included in releases).
    char page import. Gate: a week of real farming with it.
 2. **Planning:** class readiness per Ultra comp, party planner, what's-new
    feed, a class rotation helper built on community data (see the
-   [class rotation format](Class-rotation-format.md)), and the overlay with its guided, drill and replay modes (see the
+   [class rotation format](Class-rotation-format.md)), and more overlay callouts (see the
    [overlay plan](Overlay-plan.md)). Gate: one other player uses it.
 3. **Optional live log:** only if a Wireshark check of your own session shows
    plain-text traffic, and only as a separate read-only module, off by

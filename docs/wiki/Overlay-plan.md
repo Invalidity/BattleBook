@@ -1,12 +1,11 @@
 # Overlay plan
 
-BattleBook is meant to help new players through their first Ultras and help
-anyone practice Ultra mechanics. Watching a card in another window and
-pressing hotkeys mid-fight is too much to ask during a fight, so the plan is
-an overlay: a small, see-through window that sits on top of the game and
-calls out what's coming. The window test and the replay feed's widgets
-are built (see [Replay and the widgets](#replay-and-the-widgets));
-the rest is still a plan.
+BattleBook has two parts. The main app shows the Ultra cards: read them before
+a fight. Live is Record session and the overlay: small, see-through windows on
+top of the game that follow the fight from your own game traffic, since
+watching a card in another window mid-fight is too much to ask. The widgets
+are built (see [The widgets](#the-widgets)); the callouts marked below are
+still a plan.
 
 ## How it works
 
@@ -14,35 +13,29 @@ the rest is still a plan.
   other windows, and lets clicks pass through to the game underneath.
 - It never injects into the game client, reads its memory or changes its
   files. Artix's client doesn't know it's there.
-- You set it up from the main BattleBook window: pick the fight, place and
-  size the overlay, then lock it. Locked means click-through. Unlocking it
-  again is a button in the main window, so there's no hotkey to remember.
+- Start in Record session opens it. Locked means click-through;
+  `Ctrl+Shift+B` switches to edit, to move the widgets.
 
 ## Where the data comes from
 
-The overlay runs from one of three feeds. Only the last needs the live module.
+The overlay runs on events read from your own game traffic between Start and
+Stop. The [capture plan](Live-capture-plan.md) has the details.
 
-| Feed | Game running? | What it knows |
-| --- | --- | --- |
-| Guided | No | The Ultra card: phases, attacks, taunt order, zone owners |
-| Replay | No | A recorded timeline file, played back at normal or slower speed |
-| Live | Yes | Events read from your own game traffic, if the [capture plan](Live-capture-plan.md) shows it's plain text |
-
-Guided and replay modes go ahead whatever the capture shows. If the traffic
-turns out to be encrypted, replay has no recordings to play, and guided mode
-carries the overlay alone.
+For testing, the same widgets can also run from a recorded timeline file or a
+saved log. That's a developer's tool, not a mode in the app.
 
 ## What it shows
 
-| Callout | Guided | Replay and live |
+| Callout | What it does | Built? |
 | --- | --- | --- |
-| Phase callouts ("Phase 2: his crits heal him") | Step through phases by hand | Changes on its own when HP crosses the card's threshold |
-| Taunt countdown and whose turn it is | The card's taunt order, advanced with a click | Counts down to the next attack the card says to taunt, names the player due |
-| Taunt landed or missed | Not available | A short "taunted by player2" or "missed: Listen stun" |
-| Double-taunt warning (Darkon) | Reminder text | Warns when one player is about to taunt twice in a row |
-| Party debuffs | Not available | Who has Truth, a stun or Crit Invert, with time left |
-| Zone callouts (Speaker) | The card's zone owners for your party size | Only if zone data turns out to be sent; otherwise the card's list |
-| Spoken callouts | Optional | Optional |
+| Phase callouts ("Phase 2: his crits heal him") | Changes on its own when HP crosses the card's threshold | Yes |
+| Taunt countdown | Who holds the taunt and for how long | Yes |
+| Whose taunt is next | Counts down to the next attack the card says to taunt, names the player due | Planned |
+| Taunt landed or missed | A short "taunted by player2" or "missed: Listen stun" | Planned |
+| Double-taunt warning (Darkon) | A line when one player taunts twice in a row | Yes |
+| Party debuffs | Who has Truth, a stun or Crit Invert, with time left | Yes |
+| Zone callouts (Speaker) | Only if zone data turns out to be sent; otherwise the card's list | Planned |
+| Spoken callouts | Optional | Planned |
 
 Spoken callouts read the same short lines aloud, off by default, with a volume
 setting. They would use the system's own speech voice (the `tts` crate is the
@@ -50,20 +43,6 @@ first one to try), so there's nothing extra to download.
 
 Each callout ties back to a line on the Ultra card, with that line's sources
 and fact-check status. A disputed line shows as disputed on the overlay too.
-
-## Practice and new-player mode
-
-- **Walkthrough:** before a first attempt, the overlay steps through the card
-  one mechanic at a time: what the attack looks like, what to do, who does it.
-  The window is clickable in this mode, since the game isn't being played.
-- **Drill:** the overlay plays a fight from the card's own timings and you
-  click "taunt" when your turn comes. It scores taunts on time, late and
-  missed. Drills only use timings marked confirmed on the card. Speaker's
-  cooldowns (Truth 7s, Listen 12s) are still unconfirmed, so a Speaker drill
-  waits until a capture or a second source checks them.
-- **Replay:** load a timeline file from a real fight and watch the callouts
-  play out against it, paused or slowed down. Timeline files hold events, not
-  packets, so a party can share them.
 
 ## Can GPUI do it on Windows?
 
@@ -112,7 +91,7 @@ Run it from source with `cargo run -p battlebook --bin battlebook-overlay-test`,
 or get the Windows exe from the artifacts of any passing CI run
 (`scripts/get-build.ps1` downloads them).
 
-## Replay and the widgets
+## The widgets
 
 The overlay is a set of widgets, each in its own small window with its own
 place on the game window, like HunterPie's:
@@ -263,8 +242,8 @@ Suggested wording for the overlay's first-run notice and the README:
 
 > The overlay is a separate window drawn on top of the game. It doesn't touch
 > the AQW client, read its memory or send anything to the game server. It
-> shows what the Ultra card says, a recorded fight, or, if you turn on the
-> live module, what your own PC already receives from the server.
+> shows what the Ultra card says and, between Start and Stop, what your own PC
+> already receives from the server.
 >
 > Artix's rules ban bots, cheats and undefined "third-party programs". The
 > overlay doesn't play for you, but we can't promise how Artix will read that
@@ -276,14 +255,6 @@ Suggested wording for the overlay's first-run notice and the README:
 1. Event types and the timeline file format in `core`.
 2. Overlay window spike on Windows: transparent, on top, click-through,
    locked and unlocked from the main window.
-3. Guided mode and the walkthrough, starting with the easier Ultras:
-   Nulgath, Dage and Drago. Easier fights make overlay problems quicker to
-   troubleshoot. They need Ultra cards in
-   `data/ultras.yaml` first, sourced like Speaker's and Darkon's. Speaker
-   and Darkon follow once the easier fights work.
-4. Drill mode from confirmed card numbers.
-5. Spoken callouts.
-6. Replay mode, once a timeline file exists. The widgets replay
-   timeline files and saved probe logs, and `--speed` below 1 slows it down;
-   pausing is next.
-7. Live feed, only if the capture plan's gate passes.
+3. The widgets, fed by recorded timelines and saved logs for testing.
+4. Live feed from Record session. Steps 1 to 4 are done.
+5. The callouts still marked planned above.
