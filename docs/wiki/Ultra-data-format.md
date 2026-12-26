@@ -57,6 +57,9 @@ knowing about the source.
   comps: [...]
 ```
 
+`reset` is `daily` or `weekly`. It puts the boss on that list of the
+[Resets](Resets.md) page.
+
 A fact is one line on the card:
 
 ```yaml
@@ -97,6 +100,7 @@ A comp is one source's class line-up:
 ## Rules the loader checks
 
 - Source and Ultra ids are unique.
+- `reset` is `daily` or `weekly`.
 - Every cited source id exists.
 - A line has at least one source unless it is an `inference`.
 - `confirmed` and `disputed` lines cite at least two different sources.

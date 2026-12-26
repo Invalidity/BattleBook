@@ -4,7 +4,7 @@
 BattleBook/
   assets/      icon (SVG sources: full, 32 px and 16-24 px; ICO for the Windows exe; PNG)
   crates/
-    core/      Ultra cards, class rotations, data loading and validation, fight events and the overlay's fight board
+    core/      Ultra cards, class rotations, reset times (data/resets.yaml), data loading and validation, fight events and the overlay's fight board
     app/       the GPUI desktop app, the overlay test (src/overlay.rs) and the fight panel with its timeline replay (src/fight_overlay.rs)
     crawler/   AQW Wiki crawler: polite fetching, SQLite cache and queue, page parser, prerequisite tree
     live/      read-only capture probe, fight-state parser, DPS logger and probe log replay (never built by default)

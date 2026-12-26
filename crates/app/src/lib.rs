@@ -2,7 +2,8 @@
 //!
 //! The main window has a sidebar with its sections: the Ultra cards, built
 //! from the timings in `data/ultra_timings.yaml` with the guide lines from
-//! `data/ultras.yaml` behind a toggle;
+//! `data/ultras.yaml` behind a toggle; the Resets page, with countdowns to
+//! the weekly and daily resets and a checklist of the Ultras;
 //! with the `live` feature (off by default), the Record session panel,
 //! which reads your own game traffic and drives the overlay widgets; and
 //! Settings, where the window's theme is picked (Tome by default).
@@ -14,14 +15,16 @@ pub mod live_feed;
 pub mod overlay;
 #[cfg(feature = "live")]
 pub mod record;
+pub mod resets;
 pub mod theme;
 pub mod ultra_cards;
 pub mod widgets;
 
-use battlebook_core::{TimingBook, UltraBook};
+use battlebook_core::{ResetBook, TimingBook, UltraBook};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use resets::ResetsPage;
 use std::path::PathBuf;
 use std::sync::Arc;
 use theme::{AppSettings, AppTheme};
@@ -31,6 +34,7 @@ use ultra_cards::UltraCards;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Ultras,
+    Resets,
     #[cfg(feature = "live")]
     Record,
     Settings,
@@ -39,6 +43,7 @@ pub enum Section {
 impl Section {
     pub const ALL: &[Self] = &[
         Self::Ultras,
+        Self::Resets,
         #[cfg(feature = "live")]
         Self::Record,
         Self::Settings,
@@ -47,6 +52,7 @@ impl Section {
     pub fn name(self) -> &'static str {
         match self {
             Self::Ultras => "Ultras",
+            Self::Resets => "Resets",
             #[cfg(feature = "live")]
             Self::Record => "Record session",
             Self::Settings => "Settings",
@@ -57,6 +63,7 @@ impl Section {
 /// The main window's content.
 pub struct BattleBookView {
     cards: Entity<UltraCards>,
+    resets: Entity<ResetsPage>,
     credits: SharedString,
     /// Whether the full credit line is shown under the cards.
     credits_open: bool,
@@ -88,8 +95,13 @@ impl BattleBookView {
         };
         settings.theme.apply(cx);
         let theme = settings.theme;
+        // The ticks sit beside the settings, in a file of their own.
+        let ticks_path = settings_path
+            .as_deref()
+            .map(|path| path.with_file_name("resets.json"));
         Self {
             cards: cx.new(|_| UltraCards::new(book.clone(), timings.clone(), theme)),
+            resets: cx.new(|cx| ResetsPage::new(book, ResetBook::bundled(), ticks_path, theme, cx)),
             credits: credits_line(book),
             credits_open: false,
             section: Section::Ultras,
@@ -103,6 +115,10 @@ impl BattleBookView {
 
     pub fn cards(&self) -> &Entity<UltraCards> {
         &self.cards
+    }
+
+    pub fn resets(&self) -> &Entity<ResetsPage> {
+        &self.resets
     }
 
     pub fn section(&self) -> Section {
@@ -124,6 +140,8 @@ impl BattleBookView {
         theme.apply(cx);
         self.cards
             .update(cx, |cards, cx| cards.set_theme(theme, cx));
+        self.resets
+            .update(cx, |resets, cx| resets.set_theme(theme, cx));
         self.settings_problem = self
             .settings_path
             .as_deref()
@@ -471,6 +489,7 @@ impl Render for BattleBookView {
                     )
                 })
                 .into_any_element(),
+            Section::Resets => self.resets.clone().into_any_element(),
             #[cfg(feature = "live")]
             Section::Record => self.record.clone().into_any_element(),
             Section::Settings => self.settings_page(cx).into_any_element(),

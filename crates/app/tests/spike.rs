@@ -8,6 +8,7 @@ use battlebook_app::{BattleBookView, Section};
 use battlebook_core::timings::Role;
 use battlebook_core::{TimingBook, UltraBook};
 use gpui_kit::TestAppContext;
+use jiff::Timestamp;
 
 fn data() -> (UltraBook, TimingBook) {
     (
@@ -140,5 +141,78 @@ fn tome_is_the_default_and_a_picked_theme_is_applied_and_saved(cx: &mut TestAppC
             .unwrap()
             .contains("night_raid")
     );
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[gpui_kit::test]
+fn ticks_are_saved_and_clear_at_each_ultras_reset(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let (book, timings) = data();
+    let dir = std::env::temp_dir().join(format!("battlebook-resets-{}", std::process::id()));
+    let settings = Some(dir.join("app.json"));
+    // Saturday noon in New York, Dec 26, 2026.
+    let saturday: Timestamp = "2026-12-26T17:00:00Z".parse().unwrap();
+    let sunday: Timestamp = "2026-12-27T05:00:00Z".parse().unwrap();
+    let friday: Timestamp = "2027-01-01T05:01:00Z".parse().unwrap();
+    let open = |cx: &mut TestAppContext| {
+        let settings = settings.clone();
+        cx.add_window(|window, cx| BattleBookView::new(&book, &timings, settings, window, cx))
+    };
+    let window = open(cx);
+    window
+        .update(cx, |view, _, cx| {
+            view.show(Section::Resets, cx);
+            view.resets().clone().update(cx, |resets, cx| {
+                for id in ["ultraspeaker", "ultratyndarius", "ultraezrajal"] {
+                    resets.set_done(id, true, saturday, cx);
+                }
+                resets.set_done("ultraezrajal", false, saturday, cx);
+                assert_eq!(resets.problem(), None);
+            });
+        })
+        .unwrap();
+    // The page draws.
+    cx.run_until_parked();
+
+    // A second start reads the same ticks.
+    open(cx)
+        .update(cx, |view, _, cx| {
+            let resets = view.resets().read(cx);
+            assert!(resets.is_done("ultraspeaker", saturday));
+            assert!(resets.is_done("ultratyndarius", saturday));
+            assert!(!resets.is_done("ultraezrajal", saturday));
+            // Midnight clears the daily, Friday the weekly.
+            assert!(!resets.is_done("ultratyndarius", sunday));
+            assert!(resets.is_done("ultraspeaker", sunday));
+            assert!(!resets.is_done("ultraspeaker", friday));
+        })
+        .unwrap();
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[gpui_kit::test]
+fn a_checklist_file_that_doesnt_parse_is_left_alone(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let (book, timings) = data();
+    let dir = std::env::temp_dir().join(format!("battlebook-bad-resets-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ticks = dir.join("resets.json");
+    std::fs::write(&ticks, "not json").unwrap();
+    let settings = Some(dir.join("app.json"));
+    let window =
+        cx.add_window(|window, cx| BattleBookView::new(&book, &timings, settings, window, cx));
+    window
+        .update(cx, |view, _, cx| {
+            view.resets().clone().update(cx, |resets, cx| {
+                assert!(resets.problem().unwrap().contains("doesn't parse"));
+                // A tick still works for this run.
+                let now = Timestamp::now();
+                resets.set_done("ultraspeaker", true, now, cx);
+                assert!(resets.is_done("ultraspeaker", now));
+                assert!(resets.problem().is_some());
+            });
+        })
+        .unwrap();
+    assert_eq!(std::fs::read_to_string(&ticks).unwrap(), "not json");
     std::fs::remove_dir_all(&dir).ok();
 }

@@ -47,6 +47,8 @@ the full list with links is at the top of each file.
 - **Nandixer**, Ultra Malgor (The First Speaker) guide, April 2023.
 - **AQWG**, Ultra Bosses.
 - **Artix Entertainment** design notes and release posts, linked as sources.
+- **AquaStar** by aquaspy (<https://github.com/aquaspy/AquaStar>), an AQW
+  launcher: its reminders' reset times, cited in `data/resets.yaml`.
 - **BattleBook maintainer's play notes** (Dec 2026, cited as `maintainer`):
   settled kill orders and phase calls on Ultra Engineer, Ultra Tyndarius,
   Ultra Nulgath, Champion Drakath and Grim Challenge where the guides

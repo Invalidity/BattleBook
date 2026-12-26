@@ -4,6 +4,7 @@
 - [Installing](Installing.md)
 - [Building from source](Building-from-source.md)
 - [Reading the Ultra cards](Ultra-cards.md)
+- [Resets](Resets.md)
 - [Fair play](Fair-play.md)
 - [Privacy](Privacy.md)
 - [Made with AI](Made-with-AI.md)
