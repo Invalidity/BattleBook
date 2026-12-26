@@ -8,8 +8,8 @@ An unofficial AQW companion for Ultras and item goals.
 
 BattleBook is a desktop app for AdventureQuest Worlds players. Today it holds
 a card for each Ultra boss: its mechanics, timings, tips, comps and taunt
-plans. A goal tree for the items you're farming, with reset tracking, comes
-next. The app never changes the game client or reads its memory.
+plans. It also counts down to the daily and weekly resets, with a checklist of
+the Ultras you've done. A goal tree for the items you're farming comes next. The app never changes the game client or reads its memory.
 
 > BattleBook is a fan project. It is not affiliated with, endorsed by or
 > supported by Artix Entertainment. AdventureQuest Worlds and AQW are
@@ -27,6 +27,9 @@ BattleBook is in early development (version 0.1).
   from recorded runs, with tips by role and a tile per mechanic. Every card
   keeps its guide lines behind "Show guide lines with sources", each with a fact-check
   status and its sources. See [Reading the Ultra cards](docs/wiki/Ultra-cards.md).
+- **Resets:** countdowns to the weekly and daily resets, and a checklist of
+  the Ultras. A tick clears itself when that Ultra resets. See
+  [Resets](docs/wiki/Resets.md).
 - **Settings:** eight themes. Tome (parchment, deep red and gold) is the
   default; the others are Night Raid, Field Guide, Grimoire, Verdant,
   Frostbound, Forge and High Contrast.

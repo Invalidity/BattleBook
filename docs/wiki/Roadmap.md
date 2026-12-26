@@ -12,7 +12,8 @@ with the AQW client.
   debuffs, taunt rotation, comps and builds), every line with its sources and
   a fact-check status, plus fight timers started from the main window or
   the overlay, with no hotkey needed.
-- **Resets:** weekly Ultra checklist and daily/weekly reset timers.
+- **Resets:** weekly and daily Ultra checklists and reset timers. Built: see
+  [Resets](Resets.md).
 
 ## Data
 

@@ -1,7 +1,7 @@
 BattleBook test build
 
-The main app with the live feature on. The sidebar has Ultras, Live
-Mode and Settings; Live Mode holds the recording controls and
+The main app with the live feature on. The sidebar has Ultras, Resets,
+Live Mode and Settings; Live Mode holds the recording controls and
 the overlay switches. It opens no console window; to read its log
 messages, start it from a terminal (.\battlebook.exe in PowerShell).
 

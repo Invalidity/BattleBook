@@ -13,6 +13,7 @@ repository's GitHub wiki.
   SmartScreen, and checking a download.
 - [Building from source](Building-from-source.md)
 - [Reading the Ultra cards](Ultra-cards.md): what each status and kind means.
+- [Resets](Resets.md): the reset times, the checklist and their sources.
 
 ## Policies
 
