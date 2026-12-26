@@ -26,11 +26,16 @@ jobs:
           - name: windows-x86_64
             os: windows-latest
             exe: battlebook.exe
+            # Builds the C runtime into the exe. Otherwise it needs
+            # vcruntime140.dll, which a clean Windows doesn't have.
+            rustflags: -C target-feature=+crt-static
           # 22.04 so the binary runs on older glibc versions too.
           - name: linux-x86_64
             os: ubuntu-22.04
             exe: battlebook
     runs-on: ${{ matrix.os }}
+    env:
+      RUSTFLAGS: ${{ matrix.rustflags }}
     defaults:
       run:
         shell: bash
