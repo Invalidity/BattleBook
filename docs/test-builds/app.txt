@@ -1,6 +1,6 @@
 BattleBook test build
 
-The main app with the live feature on. The sidebar has Ultras,
+The main app with the live feature on. The sidebar has Ultras, Resets,
 Ledger, Live Mode and Settings. The Ledger needs aqw-items.json,
 which isn't in this build; the page says where to put it. Live
 Mode holds the recording controls and the overlay switches. It

@@ -8,6 +8,8 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+use crate::resets::ResetKind;
+
 /// The curated Ultra data that ships with BattleBook, embedded at build time.
 pub const BUNDLED_ULTRAS_YAML: &str = include_str!("../../../data/ultras.yaml");
 
@@ -147,7 +149,8 @@ pub struct Ultra {
     pub short_name: String,
     /// The map to /join.
     pub join: String,
-    pub reset: String,
+    /// How often the boss's quest resets.
+    pub reset: ResetKind,
     /// Total HP, when a source gives it. Left out when no source does.
     #[serde(default)]
     pub hp: Option<u64>,

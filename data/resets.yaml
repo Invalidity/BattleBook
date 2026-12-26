@@ -1,0 +1,61 @@
+# When AQW's daily and weekly quests reset
+#
+# License: CC BY-SA 3.0 (see docs/DATA_LICENSE.md). Restated in our own words
+# from the sources listed below. Status values are the same as in ultras.yaml.
+#
+# Last fact-check: 2026-12-27.
+
+schema: 1
+license: CC-BY-SA-3.0
+
+sources:
+  - id: artix-dage
+    title: "Artix design notes: Dage Challenge + Ultra Boss"
+    author: Artix Entertainment
+    url: "https://www.aq.com/gamedesignnotes/aqw-4mar22-dagechallenge-8728"
+    as_of: "2022-03-04"
+    note: "The Ultra Speaker (24 Mar 2023), Ultra Drago (Nov 2021) and Champion Drakath (Oct 2021) posts give the same weekly reset."
+  - id: artix-midweek
+    title: "Artix design notes: Midweek Update Medley"
+    author: Artix Entertainment
+    url: "https://www.aq.com/gamedesignnotes/aqw-22mar23-wednesdayupdates-9134"
+    as_of: "2023-03-22"
+  - id: artix-gifts
+    title: "Artix: Daily Login Gift Schedule"
+    author: Artix Entertainment
+    url: "https://www.aq.com/lore/dailygifts"
+    as_of: "2026-12-27"
+  - id: aqwg
+    title: "AQWG: Ultra Bosses"
+    author: AQWG
+    url: "https://sites.google.com/view/aqwg-net/ultra-bosses"
+  - id: aquastar
+    title: "AquaStar launcher: daily and weekly reminders"
+    author: aquaspy
+    url: "https://github.com/aquaspy/AquaStar"
+    as_of: "2026-12-27"
+
+# The server's clock. The two rules below are in this time zone.
+time_zone: America/New_York
+
+daily:
+  at: "00:00"
+weekly:
+  day: friday
+  at: "00:01"
+
+facts:
+  - text: "Daily quests reset at midnight, server time."
+    status: confirmed
+    sources: [artix-midweek, aquastar]
+  - text: "Weekly quests reset every Friday at 12:01 AM, server time."
+    status: confirmed
+    sources: [artix-dage, aqwg, aquastar]
+    note: "Artix gives the minute. AQWG only names the day, and AquaStar uses midnight."
+  - text: "Server time is US Eastern."
+    status: confirmed
+    sources: [artix-gifts, aquastar]
+  - text: "The server follows US daylight saving, so resets come an hour earlier elsewhere from March to November."
+    status: unconfirmed
+    sources: [aquastar]
+    note: "Artix writes EST all year, in summer posts too, and never says whether the clocks change."

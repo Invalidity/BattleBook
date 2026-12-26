@@ -13,6 +13,9 @@ rust-version = "1.100"
 [workspace.dependencies]
 battlebook-core = { path = "crates/core" }
 serde = { version = "1", features = ["derive"] }
+# Time zones for the reset timers. The time zone data is bundled on every
+# system, so daylight saving works without the system having it.
+jiff = { version = "1.1", features = ["serde", "tzdb-bundle-always"] }
 serde_yaml_ng = "0.10"
 thiserror = "2"
 # The UI stack is pinned to an exact release. gpui-kit 1.x pins official GPUI
